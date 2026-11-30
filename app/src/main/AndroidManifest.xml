@@ -1,35 +1,86 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="mobildev.iosm.com.ecom">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
 
     <application
+        android:name=".EcomApp"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
-        <activity android:name=".ProductDetailsActivity"></activity>
-        <activity android:name=".CartActivity" />
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".LoginActivity" />
+        <activity android:name=".RegisterActivity" />
+        <activity
+            android:name=".ForgetPasswordActivity"
+            android:label="@string/forget_password"
+            android:theme="@style/AppTheme.WithActionBar" />
         <activity
             android:name=".HomeActivity"
             android:label="@string/title_activity_home"
             android:theme="@style/AppTheme.NoActionBar" />
-        <activity android:name=".AdminCategoryActivity" />
-        <activity android:name=".AdminAddNewProductActivity" />
-        <activity android:name=".RegisterActivity" />
-        <activity android:name=".LoginActivity" />
-        <activity android:name=".MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+        <activity
+            android:name=".ProductDetailsActivity"
+            android:label="Product"
+            android:theme="@style/AppTheme.WithActionBar" />
+        <activity
+            android:name=".CartActivity"
+            android:label="Cart"
+            android:theme="@style/AppTheme.WithActionBar" />
+        <activity
+            android:name=".ConfirmFinalOrderActivity"
+            android:label="@string/confirm_order"
+            android:theme="@style/AppTheme.WithActionBar" />
+        <activity
+            android:name=".SettingsActivity"
+            android:label="@string/action_settings"
+            android:theme="@style/AppTheme.WithActionBar" />
+        <activity
+            android:name=".SearchProductsActivity"
+            android:label="@string/action_search"
+            android:theme="@style/AppTheme.WithActionBar" />
+        <activity
+            android:name=".CategoryListActivity"
+            android:label="Categories"
+            android:theme="@style/AppTheme.WithActionBar" />
+        <activity
+            android:name=".OrdersActivity"
+            android:label="Orders"
+            android:theme="@style/AppTheme.WithActionBar" />
+        <activity
+            android:name=".AdminCategoryActivity"
+            android:label="Admin"
+            android:theme="@style/AppTheme.WithActionBar" />
+        <activity
+            android:name=".AdminAddNewProductActivity"
+            android:label="Add product"
+            android:theme="@style/AppTheme.WithActionBar" />
+        <activity
+            android:name=".AdminNewOrdersActivity"
+            android:label="@string/new_orders"
+            android:theme="@style/AppTheme.WithActionBar" />
+        <activity
+            android:name=".AdminUserProductsActivity"
+            android:label="@string/show_products"
+            android:theme="@style/AppTheme.WithActionBar" />
+        <activity
+            android:name=".AdminProductsActivity"
+            android:label="@string/maintain_products"
+            android:theme="@style/AppTheme.WithActionBar" />
     </application>
 
 </manifest>

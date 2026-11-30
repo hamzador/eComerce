@@ -45,7 +45,7 @@
         android:background="@drawable/buttons"
         android:padding="20dp"
         android:textSize="18sp"
-        android:text="Alredy have an Acount? Login"
+        android:text="Already have an account? Login"
         android:textAllCaps="false"
         android:textColor="@android:color/white"
         />

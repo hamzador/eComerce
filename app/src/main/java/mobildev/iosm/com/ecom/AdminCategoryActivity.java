@@ -1,134 +1,66 @@
 package mobildev.iosm.com.ecom;
 
 import android.content.Intent;
-import android.support.v7.app.AppCompatActivity;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.ImageView;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import mobildev.iosm.com.ecom.PreValent.PreValent;
+import mobildev.iosm.com.ecom.data.SessionPrefs;
 
 public class AdminCategoryActivity extends AppCompatActivity {
-
-    private ImageView tshirts, sports,femaleDresses,sweather;
-    private ImageView glasses,purses_bags,hats,shoess;
-    private  ImageView headphoness,laptops,watches,mobiles;
-
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_admin_category);
 
+        bind(R.id.tshorts, "tshirts");
+        bind(R.id.sports_tshorts, "sports");
+        bind(R.id.female_dresses, "femaleDresses");
+        bind(R.id.sweather, "sweather");
+        bind(R.id.glasses, "glasses");
+        bind(R.id.purses_bags_wallets, "purses_bags");
+        bind(R.id.hats_caps, "hats");
+        bind(R.id.shoess, "shoess");
+        bind(R.id.headphoness_handFree, "headphoness");
+        bind(R.id.laptops_pc, "laptops");
+        bind(R.id.watches, "watches");
+        bind(R.id.mobiles, "mobiles");
 
-        tshirts=findViewById(R.id.tshorts);
-        sports=findViewById(R.id.sports_tshorts);
-        femaleDresses=findViewById(R.id.female_dresses);
-        sweather=findViewById(R.id.sweather);
-        glasses=findViewById(R.id.glasses);
-        purses_bags=findViewById(R.id.purses_bags_wallets);
-        hats=findViewById(R.id.hats_caps);
-        shoess=findViewById(R.id.shoess);
-        headphoness=findViewById(R.id.headphoness_handFree);
-        laptops=findViewById(R.id.laptops_pc);
-        watches=findViewById(R.id.watches);
-        mobiles=findViewById(R.id.mobiles);
+        findViewById(R.id.admin_new_orders_btn).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(AdminCategoryActivity.this, AdminNewOrdersActivity.class));
+            }
+        });
+        findViewById(R.id.admin_maintain_products_btn).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(AdminCategoryActivity.this, AdminProductsActivity.class));
+            }
+        });
+        findViewById(R.id.admin_logout_btn).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                new SessionPrefs(AdminCategoryActivity.this).clear();
+                PreValent.CurrentOnLineUser = null;
+                PreValent.IsAdmin = false;
+                Intent intent = new Intent(AdminCategoryActivity.this, MainActivity.class);
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(intent);
+                finish();
+            }
+        });
+    }
 
-
-
-        tshirts.setOnClickListener(new View.OnClickListener() {
+    private void bind(int viewId, final String category) {
+        findViewById(viewId).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent myIntent =new Intent(AdminCategoryActivity.this,AdminAddNewProductActivity.class);
-                myIntent.putExtra("category","tshirts");
-                startActivity(myIntent);
-            }
-        });
-        sports.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent myIntent =new Intent(AdminCategoryActivity.this,AdminAddNewProductActivity.class);
-                myIntent.putExtra("category","sports");
-                startActivity(myIntent);
-            }
-        });
-        femaleDresses.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent myIntent =new Intent(AdminCategoryActivity.this,AdminAddNewProductActivity.class);
-                myIntent.putExtra("category","femaleDresses");
-                startActivity(myIntent);
-            }
-        });
-        sweather.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent myIntent =new Intent(AdminCategoryActivity.this,AdminAddNewProductActivity.class);
-                myIntent.putExtra("category","sweather");
-                startActivity(myIntent);
-            }
-        });
-        glasses.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent myIntent =new Intent(AdminCategoryActivity.this,AdminAddNewProductActivity.class);
-                myIntent.putExtra("category","glasses");
-                startActivity(myIntent);
-            }
-        });
-        purses_bags.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent myIntent =new Intent(AdminCategoryActivity.this,AdminAddNewProductActivity.class);
-                myIntent.putExtra("category","purses_bags");
-                startActivity(myIntent);
-            }
-        });
-        hats.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent myIntent =new Intent(AdminCategoryActivity.this,AdminAddNewProductActivity.class);
-                myIntent.putExtra("category","hats");
-                startActivity(myIntent);
-            }
-        });
-        shoess.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent myIntent =new Intent(AdminCategoryActivity.this,AdminAddNewProductActivity.class);
-                myIntent.putExtra("category","shoess");
-                startActivity(myIntent);
-            }
-        });
-
-        headphoness.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent myIntent =new Intent(AdminCategoryActivity.this,AdminAddNewProductActivity.class);
-                myIntent.putExtra("category","headphoness");
-                startActivity(myIntent);
-            }
-        });
-        laptops.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent myIntent =new Intent(AdminCategoryActivity.this,AdminAddNewProductActivity.class);
-                myIntent.putExtra("category","laptops");
-                startActivity(myIntent);
-            }
-        });
-        watches.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent myIntent =new Intent(AdminCategoryActivity.this,AdminAddNewProductActivity.class);
-                myIntent.putExtra("category","watches");
-                startActivity(myIntent);
-            }
-        });
-        mobiles.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent myIntent =new Intent(AdminCategoryActivity.this,AdminAddNewProductActivity.class);
-                myIntent.putExtra("category","mobiles");
-                startActivity(myIntent);
+                Intent intent = new Intent(AdminCategoryActivity.this, AdminAddNewProductActivity.class);
+                intent.putExtra("category", category);
+                startActivity(intent);
             }
         });
     }

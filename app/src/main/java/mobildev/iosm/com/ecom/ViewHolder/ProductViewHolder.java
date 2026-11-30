@@ -1,14 +1,16 @@
 package mobildev.iosm.com.ecom.ViewHolder;
 
-import android.support.v7.widget.RecyclerView;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
+
+import androidx.recyclerview.widget.RecyclerView;
+
 import mobildev.iosm.com.ecom.R;
 import mobildev.iosm.com.ecom.interfaces.ItemClickListner;
 
 public class ProductViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
-    public  TextView txtProductName,txtProductDescreption,txtProductPrice;
+    public TextView txtProductName, txtProductDescreption, txtProductPrice;
     public ImageView imageView;
     public ItemClickListner listner;
 
@@ -18,13 +20,17 @@ public class ProductViewHolder extends RecyclerView.ViewHolder implements View.O
         txtProductName = itemView.findViewById(R.id.product_name);
         txtProductDescreption = itemView.findViewById(R.id.product_description);
         txtProductPrice = itemView.findViewById(R.id.product_price);
+        itemView.setOnClickListener(this);
     }
-    public void setItemClickListner (ItemClickListner listner){
+
+    public void setItemClickListner(ItemClickListner listner) {
         this.listner = listner;
     }
 
     @Override
     public void onClick(View v) {
-        listner.onClick(v, getAdapterPosition(), false);
+        if (listner != null) {
+            listner.onClick(v, getBindingAdapterPosition(), false);
+        }
     }
 }

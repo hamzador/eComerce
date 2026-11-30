@@ -1,115 +1,85 @@
 package mobildev.iosm.com.ecom;
 
-import android.support.design.widget.FloatingActionButton;
-import android.support.v7.app.AppCompatActivity;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
-import com.cepheuen.elegantnumberbutton.view.ElegantNumberButton;
-import com.google.android.gms.tasks.Task;
-import com.google.firebase.database.DataSnapshot;
-import com.google.firebase.database.DatabaseError;
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
-import com.google.firebase.database.ValueEventListener;
-import com.squareup.picasso.Picasso;
+import androidx.appcompat.app.AppCompatActivity;
 
-import org.w3c.dom.Text;
-
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.HashMap;
-
+import mobildev.iosm.com.ecom.Model.Cart;
 import mobildev.iosm.com.ecom.Model.Products;
 import mobildev.iosm.com.ecom.PreValent.PreValent;
+import mobildev.iosm.com.ecom.data.ShopRepository;
 
 public class ProductDetailsActivity extends AppCompatActivity {
-
-    private Button addToCartBtn;
-    private ImageView productImage;
-    private ElegantNumberButton numberButton;
-    private TextView productPrice, productDescription, productName;
-    private String productID = "";
+    private TextView quantityValue;
+    private TextView productPrice;
+    private TextView productDescription;
+    private TextView productName;
+    private Products product;
+    private int quantity = 1;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!PreValent.requireUser(this)) {
+            return;
+        }
         setContentView(R.layout.activity_product_details);
 
-        productID = getIntent().getStringExtra("pid");
+        String productId = getIntent().getStringExtra("pid");
+        product = ShopRepository.get().getProduct(productId);
+        if (product == null) {
+            Toast.makeText(this, "Product not found", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
 
-        addToCartBtn = (Button) findViewById(R.id.pd_add_to_cart_button);
-        numberButton = (ElegantNumberButton) findViewById(R.id.number_btn);
-        productImage = (ImageView) findViewById(R.id.product_image_details);
-        productName = (TextView) findViewById(R.id.product_name_details);
-        productDescription = (TextView) findViewById(R.id.product_description_details);;
-        productPrice = (TextView) findViewById(R.id.product_price_details);
+        Button addToCartBtn = findViewById(R.id.pd_add_to_cart_button);
+        Button minusBtn = findViewById(R.id.qty_minus);
+        Button plusBtn = findViewById(R.id.qty_plus);
+        quantityValue = findViewById(R.id.qty_value);
+        ImageView productImage = findViewById(R.id.product_image_details);
+        productName = findViewById(R.id.product_name_details);
+        productDescription = findViewById(R.id.product_description_details);
+        productPrice = findViewById(R.id.product_price_details);
 
-        getProductDetails(productID);
+        productName.setText(product.getPname());
+        productDescription.setText(product.getDescription());
+        productPrice.setText(product.getPrice() + " DH");
+        ImageBinder.bind(productImage, product.getImage());
+        quantityValue.setText(String.valueOf(quantity));
 
+        minusBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (quantity > 1) {
+                    quantity--;
+                    quantityValue.setText(String.valueOf(quantity));
+                }
+            }
+        });
+        plusBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (quantity < 20) {
+                    quantity++;
+                    quantityValue.setText(String.valueOf(quantity));
+                }
+            }
+        });
         addToCartBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                addingToCartList();
-            }
-        });
-    }
-
-    private void addingToCartList() {
-        String saveCurrentTime, saveCurrentDate;
-
-        Calendar calForDate = Calendar.getInstance();
-
-        SimpleDateFormat currentDate = new SimpleDateFormat("MMM dd, yyyy");
-        saveCurrentDate = currentDate.format(calForDate.getTime());
-
-        SimpleDateFormat currentTime = new SimpleDateFormat("HH:mm:ss a");
-        saveCurrentTime = currentTime.format(calForDate.getTime());
-
-        DatabaseReference cartListRef = FirebaseDatabase.getInstance().getReference().child("Cart List");
-
-        final HashMap<String, Object> cartMap = new HashMap<>();
-        cartMap.put("pid", productID);
-        cartMap.put("pname", productName.getText().toString());
-        cartMap.put("price", productPrice.getText().toString());
-        cartMap.put("date", saveCurrentDate);
-        cartMap.put("time", saveCurrentTime);
-        cartMap.put("quantity", numberButton.getNumber());
-        cartMap.put("discount", "");
-
-        Task<Void> voidTask = cartListRef.child("User View").child(PreValent
-                .CurrentOnLineUser.getPhone()).child("Products").child(productID)
-                .updateChildren(cartMap);
-                //.addOnCompleteListener(ProductDetailsActivity.this, new onCompleteListener<Void>(){
-                  //  public void onComplete(Task<Void> task){
-                    //    if(task.isSuccessful())
-                    //}
-
-                //});
-
-
-    }
-
-    private void getProductDetails(final String productID) {
-        DatabaseReference productsRef = FirebaseDatabase.getInstance().getReference().child("Products");
-        productsRef.child(productID).addValueEventListener(new ValueEventListener() {
-            @Override
-            public void onDataChange(DataSnapshot dataSnapshot) {
-                if(dataSnapshot.exists()){
-                    Products products = dataSnapshot.getValue(Products.class);
-                    productName.setText(products.getPname());
-                    productPrice.setText(products.getPrice());
-                    productDescription.setText(products.getDescription());
-                    Picasso.get().load(products.getImage()).into(productImage);
-                }
-            }
-
-            @Override
-            public void onCancelled(DatabaseError databaseError) {
-
+                Cart item = new Cart(product.getPid(), product.getPname(), product.getPrice(),
+                        String.valueOf(quantity), "");
+                ShopRepository.get().addToCart(PreValent.CurrentOnLineUser.getPhone(), item);
+                Toast.makeText(ProductDetailsActivity.this, "Added to cart", Toast.LENGTH_SHORT).show();
+                startActivity(new Intent(ProductDetailsActivity.this, CartActivity.class));
             }
         });
     }

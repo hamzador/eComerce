@@ -1,0 +1,62 @@
+package mobildev.iosm.com.ecom;
+
+import android.content.DialogInterface;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import mobildev.iosm.com.ecom.Model.Products;
+import mobildev.iosm.com.ecom.adapter.ProductAdapter;
+import mobildev.iosm.com.ecom.data.ShopRepository;
+
+public class AdminProductsActivity extends AppCompatActivity implements ProductAdapter.Listener {
+    private ProductAdapter adapter;
+    private TextView emptyView;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_admin_products);
+
+        RecyclerView recyclerView = findViewById(R.id.admin_products_list);
+        emptyView = findViewById(R.id.empty_admin_products);
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        adapter = new ProductAdapter(this);
+        recyclerView.setAdapter(adapter);
+        refresh();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refresh();
+    }
+
+    private void refresh() {
+        adapter.submit(ShopRepository.get().getProducts());
+        emptyView.setVisibility(adapter.getItemCount() == 0 ? View.VISIBLE : View.GONE);
+    }
+
+    @Override
+    public void onProductClick(final Products product) {
+        new AlertDialog.Builder(this)
+                .setTitle(product.getPname())
+                .setMessage("Delete this product from the catalog?")
+                .setPositiveButton("Delete", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        ShopRepository.get().deleteProduct(product.getPid());
+                        Toast.makeText(AdminProductsActivity.this, "Product deleted", Toast.LENGTH_SHORT).show();
+                        refresh();
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+}

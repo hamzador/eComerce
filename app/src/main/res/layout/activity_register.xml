@@ -8,7 +8,7 @@
     android:background="@drawable/register">
 
     <ImageView
-        android:id="@+id/register-applogo"
+        android:id="@+id/register_applogo"
         android:layout_width="300dp"
         android:layout_height="100dp"
         android:layout_centerHorizontal="true"
@@ -21,7 +21,7 @@
         android:id="@+id/register_username_input"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@id/register-applogo"
+        android:layout_below="@id/register_applogo"
         android:background="@drawable/input_design"
         android:padding="20dp"
         android:layout_marginLeft="15dp"

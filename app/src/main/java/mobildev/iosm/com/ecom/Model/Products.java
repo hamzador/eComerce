@@ -1,15 +1,22 @@
 package mobildev.iosm.com.ecom.Model;
 
-public class Products
-{
-    private String pname,Description, price, image, category, pid , date, time;
-    public Products(){
+public class Products {
+    private String pname;
+    private String description;
+    private String price;
+    private String image;
+    private String category;
+    private String pid;
+    private String date;
+    private String time;
 
+    public Products() {
     }
 
-    public Products(String pname, String Description, String price, String image, String category, String pid, String date, String time) {
+    public Products(String pname, String description, String price, String image,
+                    String category, String pid, String date, String time) {
         this.pname = pname;
-        this.Description = Description;
+        this.description = description;
         this.price = price;
         this.image = image;
         this.category = category;
@@ -27,11 +34,11 @@ public class Products
     }
 
     public String getDescription() {
-        return Description;
+        return description;
     }
 
     public void setDescription(String description) {
-        this.Description = description;
+        this.description = description;
     }
 
     public String getPrice() {
