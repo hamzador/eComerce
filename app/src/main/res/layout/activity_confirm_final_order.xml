@@ -10,69 +10,89 @@
         android:padding="16dp">
 
         <TextView
+            android:id="@+id/order_recap"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center"
-            android:padding="12dp"
-            android:text="@string/confirm_order"
-            android:textColor="@color/colorPrimaryDark"
-            android:textSize="22sp"
+            android:paddingBottom="12dp"
+            android:textSize="16sp"
             android:textStyle="bold" />
 
-        <EditText
-            android:id="@+id/shipment_name"
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/your_name">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/shipment_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textPersonName" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:autofillHints="name"
-            android:background="@drawable/input_design"
-            android:hint="@string/your_name"
-            android:inputType="textPersonName"
-            android:padding="16dp" />
+            android:hint="@string/phone_number">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/shipment_phone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:enabled="false"
+                android:inputType="phone" />
+        </com.google.android.material.textfield.TextInputLayout>
 
-        <EditText
-            android:id="@+id/shipment_phone"
+        <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:autofillHints="phone"
-            android:background="@drawable/input_design"
-            android:enabled="false"
-            android:hint="@string/phone_number"
-            android:inputType="phone"
-            android:padding="16dp" />
+            android:hint="@string/address">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/shipment_address"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textPostalAddress" />
+        </com.google.android.material.textfield.TextInputLayout>
 
-        <EditText
-            android:id="@+id/shipment_address"
+        <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:autofillHints="postalAddress"
-            android:background="@drawable/input_design"
-            android:hint="@string/address"
-            android:inputType="textPostalAddress"
-            android:padding="16dp" />
+            android:hint="@string/city">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/shipment_city"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="text" />
+        </com.google.android.material.textfield.TextInputLayout>
 
-        <EditText
-            android:id="@+id/shipment_city"
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:autofillHints="addressLocality"
-            android:background="@drawable/input_design"
-            android:hint="@string/city"
-            android:inputType="text"
-            android:padding="16dp" />
+            android:layout_marginTop="16dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/payment_cod"
+                    android:textStyle="bold" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/payment_cod_hint"
+                    android:textColor="@color/textMuted" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/confirm_order_btn"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:background="@drawable/buttons"
-            android:padding="16dp"
-            android:text="@string/confirm_order"
-            android:textColor="@android:color/white"
-            android:textSize="18sp" />
+            android:text="@string/confirm_order" />
     </LinearLayout>
 </ScrollView>

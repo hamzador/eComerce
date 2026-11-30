@@ -17,18 +17,18 @@ public class CategoryListActivity extends AppCompatActivity {
         }
         setContentView(R.layout.activity_category_list);
 
-        bind(R.id.tshorts, "tshirts", "T-shirts");
-        bind(R.id.sports_tshorts, "sports", "Sports");
-        bind(R.id.female_dresses, "femaleDresses", "Dresses");
-        bind(R.id.sweather, "sweather", "Sweaters");
-        bind(R.id.glasses, "glasses", "Glasses");
-        bind(R.id.purses_bags_wallets, "purses_bags", "Bags");
-        bind(R.id.hats_caps, "hats", "Hats");
-        bind(R.id.shoess, "shoess", "Shoes");
-        bind(R.id.headphoness_handFree, "headphoness", "Headphones");
-        bind(R.id.laptops_pc, "laptops", "Laptops");
-        bind(R.id.watches, "watches", "Watches");
-        bind(R.id.mobiles, "mobiles", "Mobiles");
+        bind(R.id.tshorts, "tshirts", "Tee-shirts");
+        bind(R.id.sports_tshorts, "sports", "Sport");
+        bind(R.id.female_dresses, "femaleDresses", "Robes");
+        bind(R.id.sweather, "sweather", "Pulls");
+        bind(R.id.glasses, "glasses", "Lunettes");
+        bind(R.id.purses_bags_wallets, "purses_bags", "Sacs");
+        bind(R.id.hats_caps, "hats", "Chapeaux");
+        bind(R.id.shoess, "shoess", "Chaussures");
+        bind(R.id.headphoness_handFree, "headphoness", "Casques");
+        bind(R.id.laptops_pc, "laptops", "Ordinateurs");
+        bind(R.id.watches, "watches", "Montres");
+        bind(R.id.mobiles, "mobiles", "Téléphones");
     }
 
     private void bind(int viewId, final String category, final String title) {

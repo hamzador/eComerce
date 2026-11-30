@@ -63,11 +63,11 @@ public class SettingsActivity extends AppCompatActivity {
                         imagePath
                 );
                 if (updated == null) {
-                    Toast.makeText(SettingsActivity.this, "Unable to save profile", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(SettingsActivity.this, R.string.empty_products, Toast.LENGTH_SHORT).show();
                     return;
                 }
                 PreValent.CurrentOnLineUser = updated;
-                Toast.makeText(SettingsActivity.this, "Profile updated", Toast.LENGTH_SHORT).show();
+                Toast.makeText(SettingsActivity.this, R.string.profile_updated, Toast.LENGTH_SHORT).show();
                 finish();
             }
         });

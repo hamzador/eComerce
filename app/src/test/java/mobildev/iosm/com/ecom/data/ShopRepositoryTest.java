@@ -47,40 +47,91 @@ public class ShopRepositoryTest {
     public void addToCartComputesTotalAndMergesQuantity() {
         Products tee = shop.getProduct("p1");
         assertNotNull(tee);
-        shop.addToCart(ShopRepository.DEMO_USER_PHONE, new Cart(tee.getPid(), tee.getPname(), tee.getPrice(), "2", ""));
-        shop.addToCart(ShopRepository.DEMO_USER_PHONE, new Cart(tee.getPid(), tee.getPname(), tee.getPrice(), "1", ""));
+        assertTrue(shop.addToCart(ShopRepository.DEMO_USER_PHONE, new Cart(tee.getPid(), tee.getPname(), tee.getPrice(), "2", "")).success);
+        assertTrue(shop.addToCart(ShopRepository.DEMO_USER_PHONE, new Cart(tee.getPid(), tee.getPname(), tee.getPrice(), "1", "")).success);
         assertEquals(1, shop.getCart(ShopRepository.DEMO_USER_PHONE).size());
         assertEquals(447, shop.cartTotal(ShopRepository.DEMO_USER_PHONE));
     }
 
     @Test
-    public void placeOrderClearsCartAndKeepsHistory() {
+    public void refusesWhenStockIsInsufficient() {
         Products tee = shop.getProduct("p1");
+        tee.setStock(1);
+        shop.updateProduct(tee);
+        assertFalse(shop.addToCart(ShopRepository.DEMO_USER_PHONE,
+                new Cart(tee.getPid(), tee.getPname(), tee.getPrice(), "2", "")).success);
+    }
+
+    @Test
+    public void quoteAppliesPromoVatAndShipping() {
+        ShopPricing.Quote noPromo = ShopPricing.quote(149, "");
+        assertEquals(30, noPromo.shipping);
+        assertEquals(29, noPromo.vat);
+        assertEquals(208, noPromo.total);
+
+        ShopPricing.Quote welcome = ShopPricing.quote(149, "WELCOME10");
+        assertEquals(14, welcome.discount);
+
+        ShopPricing.Quote freeShip = ShopPricing.quote(149, "LIVRAISON");
+        assertEquals(0, freeShip.shipping);
+
+        ShopPricing.Quote overThreshold = ShopPricing.quote(500, "");
+        assertEquals(0, overThreshold.shipping);
+    }
+
+    @Test
+    public void placeOrderClearsCartKeepsHistoryAndDecrementsStock() {
+        Products tee = shop.getProduct("p1");
+        int stockBefore = tee.getStock();
         shop.addToCart(ShopRepository.DEMO_USER_PHONE, new Cart(tee.getPid(), tee.getPname(), tee.getPrice(), "1", ""));
         ShopRepository.Result<Order> placed = shop.placeOrder(
-                ShopRepository.DEMO_USER_PHONE, "Hamza", "12 Rue Atlas", "Casablanca", "30/11/2026", "10:00:00");
+                ShopRepository.DEMO_USER_PHONE, "Hamza", "12 Rue Atlas", "Casablanca",
+                "30/11/2026", "10:00:00", "WELCOME10", ShopPricing.PAYMENT_COD);
         assertTrue(placed.success);
-        assertEquals("0", String.valueOf(shop.getCart(ShopRepository.DEMO_USER_PHONE).size()));
+        assertEquals(0, shop.getCart(ShopRepository.DEMO_USER_PHONE).size());
         assertEquals(1, shop.getOrdersForUser(ShopRepository.DEMO_USER_PHONE).size());
-        assertEquals(Order.STATE_NOT_SHIPPED, placed.data.getState());
+        assertEquals(Order.STATE_PENDING, placed.data.getState());
+        assertEquals(ShopPricing.PAYMENT_COD, placed.data.getPaymentMethod());
+        assertEquals(stockBefore - 1, shop.getProduct("p1").getStock());
         assertTrue(shop.shipOrder(placed.data.getOid()));
         assertEquals(Order.STATE_SHIPPED, shop.getOrder(placed.data.getOid()).getState());
+        assertTrue(shop.deliverOrder(placed.data.getOid()));
+        assertEquals(Order.STATE_DELIVERED, shop.getOrder(placed.data.getOid()).getState());
     }
 
     @Test
     public void searchAndCategoryFilter() {
         assertEquals(1, shop.getProducts("tshirts", null).size());
-        assertEquals(1, shop.getProducts(null, "notebook").size());
-        assertEquals(0, shop.getProducts("tshirts", "notebook").size());
+        assertEquals(1, shop.getProducts(null, "ordinateur").size());
+        assertEquals(0, shop.getProducts("tshirts", "ordinateur").size());
     }
 
     @Test
-    public void adminCanAddAndDeleteProduct() {
-        Products extra = new Products("Blue Hat", "Wool hat", "75", "drawable:hats", "hats", "p-new", "30/11/2026", "11:00:00");
+    public void adminCanAddUpdateAndDeleteProduct() {
+        Products extra = new Products("Chapeau bleu", "Chapeau en laine", "75", "drawable:hats",
+                "hats", "p-new", "30/11/2026", "11:00:00", 4);
         assertTrue(shop.addProduct(extra).success);
-        assertEquals(13, shop.getProducts().size());
+        extra.setPrice("80");
+        extra.setStock(9);
+        assertTrue(shop.updateProduct(extra).success);
+        assertEquals("80", shop.getProduct("p-new").getPrice());
+        assertEquals(9, shop.getProduct("p-new").getStock());
         assertTrue(shop.deleteProduct("p-new"));
         assertEquals(12, shop.getProducts().size());
+    }
+
+    @Test
+    public void filterOrdersAndDailyRevenue() {
+        Products tee = shop.getProduct("p1");
+        shop.addToCart(ShopRepository.DEMO_USER_PHONE, new Cart(tee.getPid(), tee.getPname(), tee.getPrice(), "1", ""));
+        ShopRepository.Result<Order> placed = shop.placeOrder(
+                ShopRepository.DEMO_USER_PHONE, "Hamza", "12 Rue Atlas", "Casablanca",
+                "30/11/2026", "10:00:00", "", ShopPricing.PAYMENT_COD);
+        assertEquals(1, shop.getOrders(Order.STATE_PENDING).size());
+        assertEquals(0, shop.getOrders(Order.STATE_SHIPPED).size());
+        int revenue = shop.revenueForDate("30/11/2026");
+        assertEquals(ShopRepository.parsePrice(placed.data.getTotalAmount()), revenue);
+        assertEquals(0, shop.revenueForDate("01/01/2020"));
     }
 
     @Test
@@ -102,7 +153,7 @@ public class ShopRepositoryTest {
         MemoryPersistence persistence = new MemoryPersistence();
         ShopRepository first = new ShopRepository(persistence);
         first.register("Nour", "0688888888", "pw");
-        first.addToCart("0688888888", new Cart("p1", "Classic Cotton Tee", "149", "1", ""));
+        first.addToCart("0688888888", new Cart("p1", "Tee-shirt coton classique", "149", "1", ""));
         ShopRepository reloaded = new ShopRepository(persistence);
         assertTrue(reloaded.login("0688888888", "pw", false).success);
         assertEquals(149, reloaded.cartTotal("0688888888"));

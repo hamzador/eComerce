@@ -25,8 +25,9 @@ public class AdminAddNewProductActivity extends AppCompatActivity {
     private static final int GALLERY_PICK = 1;
     private String categoryName;
     private String imagePath;
+    private String editingPid;
     private ImageView inputProductImage;
-    private EditText inputProductName, inputProductDescription, inputProductPrice;
+    private EditText inputProductName, inputProductDescription, inputProductPrice, inputProductStock;
     private ProgressDialog loadingBar;
 
     @Override
@@ -35,6 +36,7 @@ public class AdminAddNewProductActivity extends AppCompatActivity {
         setContentView(R.layout.activity_admin_add_new_product);
 
         categoryName = getIntent().getStringExtra("category");
+        editingPid = getIntent().getStringExtra("pid");
         if (TextUtils.isEmpty(categoryName)) {
             categoryName = "tshirts";
         }
@@ -45,9 +47,27 @@ public class AdminAddNewProductActivity extends AppCompatActivity {
         inputProductDescription = findViewById(R.id.product_descryption);
         inputProductPrice = findViewById(R.id.product_price);
         inputProductName = findViewById(R.id.product_name);
+        inputProductStock = findViewById(R.id.product_stock);
         imagePath = "drawable:" + drawableFor(categoryName);
+
+        if (!TextUtils.isEmpty(editingPid)) {
+            Products existing = ShopRepository.get().getProduct(editingPid);
+            if (existing != null) {
+                categoryName = existing.getCategory();
+                imagePath = existing.getImage();
+                inputProductName.setText(existing.getPname());
+                inputProductDescription.setText(existing.getDescription());
+                inputProductPrice.setText(existing.getPrice());
+                inputProductStock.setText(String.valueOf(existing.getStock()));
+                addNewProductButton.setText(R.string.save);
+                if (getSupportActionBar() != null) {
+                    getSupportActionBar().setTitle(R.string.edit_product);
+                }
+            }
+        } else {
+            inputProductStock.setText("20");
+        }
         ImageBinder.bind(inputProductImage, imagePath);
-        Toast.makeText(this, categoryName, Toast.LENGTH_SHORT).show();
 
         inputProductImage.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -74,8 +94,6 @@ public class AdminAddNewProductActivity extends AppCompatActivity {
             if (copied != null) {
                 imagePath = copied;
                 inputProductImage.setImageURI(uri);
-            } else {
-                Toast.makeText(this, "Unable to read image", Toast.LENGTH_SHORT).show();
             }
         }
     }
@@ -84,37 +102,35 @@ public class AdminAddNewProductActivity extends AppCompatActivity {
         String description = inputProductDescription.getText().toString();
         String price = inputProductPrice.getText().toString();
         String name = inputProductName.getText().toString();
-        if (TextUtils.isEmpty(imagePath)) {
-            Toast.makeText(this, "Product image is mandatory", Toast.LENGTH_SHORT).show();
-        } else if (TextUtils.isEmpty(description)) {
-            Toast.makeText(this, "Please write the product description", Toast.LENGTH_SHORT).show();
-        } else if (TextUtils.isEmpty(price)) {
-            Toast.makeText(this, "Please write the product price", Toast.LENGTH_SHORT).show();
-        } else if (TextUtils.isEmpty(name)) {
-            Toast.makeText(this, "Please write the product name", Toast.LENGTH_SHORT).show();
-        } else {
-            saveProduct(name, description, price);
+        if (TextUtils.isEmpty(imagePath) || TextUtils.isEmpty(description)
+                || TextUtils.isEmpty(price) || TextUtils.isEmpty(name)) {
+            Toast.makeText(this, R.string.empty_products, Toast.LENGTH_SHORT).show();
+            return;
         }
+        saveProduct(name, description, price);
     }
 
     private void saveProduct(String name, String description, String price) {
-        loadingBar.setTitle("Adding New product");
-        loadingBar.setMessage("Please wait while we add the product.");
+        loadingBar.setTitle(R.string.save);
         loadingBar.setCanceledOnTouchOutside(false);
         loadingBar.show();
 
         Calendar calendar = Calendar.getInstance();
-        String date = new SimpleDateFormat("dd/MM/yyyy", Locale.US).format(calendar.getTime());
-        String time = new SimpleDateFormat("HH:mm:ss", Locale.US).format(calendar.getTime());
+        String date = new SimpleDateFormat("dd/MM/yyyy", Locale.FRANCE).format(calendar.getTime());
+        String time = new SimpleDateFormat("HH:mm:ss", Locale.FRANCE).format(calendar.getTime());
+        int stock = ShopRepository.parseQuantity(inputProductStock.getText().toString());
+        String pid = TextUtils.isEmpty(editingPid) ? "p" + System.currentTimeMillis() : editingPid;
         Products product = new Products(name.trim(), description.trim(), price.trim(),
-                imagePath, categoryName, "p" + System.currentTimeMillis(), date, time);
-        ShopRepository.Result<Products> result = ShopRepository.get().addProduct(product);
+                imagePath, categoryName, pid, date, time, stock);
+        ShopRepository.Result<Products> result = TextUtils.isEmpty(editingPid)
+                ? ShopRepository.get().addProduct(product)
+                : ShopRepository.get().updateProduct(product);
         loadingBar.dismiss();
         if (!result.success) {
             Toast.makeText(this, result.message, Toast.LENGTH_LONG).show();
             return;
         }
-        Toast.makeText(this, "Product added successfully", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, R.string.product_saved, Toast.LENGTH_SHORT).show();
         finish();
     }
 

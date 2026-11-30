@@ -5,6 +5,7 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
@@ -47,7 +48,16 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductViewHolder> {
         final Products product = items.get(position);
         holder.txtProductName.setText(product.getPname());
         holder.txtProductDescreption.setText(product.getDescription());
-        holder.txtProductPrice.setText("Price = " + product.getPrice() + " DH");
+        holder.txtProductPrice.setText(holder.itemView.getContext()
+                .getString(R.string.price_format, product.getPrice()));
+        if (product.isInStock()) {
+            holder.txtProductStock.setText(holder.itemView.getContext()
+                    .getString(R.string.stock_label, product.getStock()));
+            holder.txtProductStock.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.success));
+        } else {
+            holder.txtProductStock.setText(R.string.out_of_stock);
+            holder.txtProductStock.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.danger));
+        }
         ImageBinder.bind(holder.imageView, product.getImage());
         holder.itemView.setOnClickListener(new View.OnClickListener() {
             @Override

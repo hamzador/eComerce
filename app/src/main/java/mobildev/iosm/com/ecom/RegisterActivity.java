@@ -43,16 +43,8 @@ public class RegisterActivity extends AppCompatActivity {
         String password = inputPassword.getText().toString();
         String phoneNbr = inputPhoneNbr.getText().toString();
 
-        if (TextUtils.isEmpty(username)) {
-            Toast.makeText(this, "Please write your username", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        if (TextUtils.isEmpty(password)) {
-            Toast.makeText(this, "Please write your password", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        if (TextUtils.isEmpty(phoneNbr)) {
-            Toast.makeText(this, "Please write your phone number", Toast.LENGTH_SHORT).show();
+        if (TextUtils.isEmpty(username) || TextUtils.isEmpty(password) || TextUtils.isEmpty(phoneNbr)) {
+            Toast.makeText(this, R.string.name, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -70,7 +62,7 @@ public class RegisterActivity extends AppCompatActivity {
 
         PreValent.CurrentOnLineUser = result.data;
         PreValent.IsAdmin = false;
-        Toast.makeText(this, "Congratulations, your account has been created", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, R.string.account_created, Toast.LENGTH_SHORT).show();
         Intent intent = new Intent(this, HomeActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);

@@ -60,11 +60,11 @@ public class ShopRepository {
     public Result<Users> register(String username, String phone, String password) {
         try {
             if (isBlank(username) || isBlank(phone) || isBlank(password)) {
-                return Result.fail("Please fill name, phone and password");
+                return Result.fail("Merci de renseigner le nom, le téléphone et le mot de passe");
             }
             String key = phone.trim();
             if (users().has(key) || admins().has(key)) {
-                return Result.fail("This phone number already exists");
+                return Result.fail("Ce numéro de téléphone existe déjà");
             }
             JSONObject user = new JSONObject();
             user.put("username", username.trim());
@@ -76,33 +76,33 @@ public class ShopRepository {
             persist();
             return Result.ok(toUser(user));
         } catch (JSONException e) {
-            return Result.fail("Unable to create account");
+            return Result.fail("Impossible de créer le compte");
         }
     }
 
     public Result<Users> login(String phone, String password, boolean admin) {
         try {
             if (isBlank(phone) || isBlank(password)) {
-                return Result.fail("Please write your phone number and password");
+                return Result.fail("Merci de renseigner le téléphone et le mot de passe");
             }
             JSONObject table = admin ? admins() : users();
             if (!table.has(phone.trim())) {
-                return Result.fail("Account with this phone number does not exist");
+                return Result.fail("Aucun compte avec ce numéro de téléphone");
             }
             JSONObject user = table.getJSONObject(phone.trim());
             if (!password.equals(user.optString("password"))) {
-                return Result.fail("Password is incorrect");
+                return Result.fail("Mot de passe incorrect");
             }
             return Result.ok(toUser(user));
         } catch (JSONException e) {
-            return Result.fail("Unable to login");
+            return Result.fail("Connexion impossible");
         }
     }
 
     public Result<Void> resetPassword(String phone, String newPassword) {
         try {
             if (isBlank(phone) || isBlank(newPassword)) {
-                return Result.fail("Please write your phone number and a new password");
+                return Result.fail("Merci de renseigner le téléphone et un nouveau mot de passe");
             }
             String key = phone.trim();
             JSONObject table;
@@ -111,13 +111,13 @@ public class ShopRepository {
             } else if (admins().has(key)) {
                 table = admins();
             } else {
-                return Result.fail("Account with this phone number does not exist");
+                return Result.fail("Aucun compte avec ce numéro de téléphone");
             }
             table.getJSONObject(key).put("password", newPassword);
             persist();
             return Result.ok(null);
         } catch (JSONException e) {
-            return Result.fail("Unable to reset password");
+            return Result.fail("Impossible de réinitialiser le mot de passe");
         }
     }
 
@@ -157,9 +157,9 @@ public class ShopRepository {
                     continue;
                 }
                 if (query != null && !query.trim().isEmpty()) {
-                    String needle = query.trim().toLowerCase(Locale.US);
-                    String name = safe(product.getPname()).toLowerCase(Locale.US);
-                    String description = safe(product.getDescription()).toLowerCase(Locale.US);
+                    String needle = query.trim().toLowerCase(Locale.FRENCH);
+                    String name = safe(product.getPname()).toLowerCase(Locale.FRENCH);
+                    String description = safe(product.getDescription()).toLowerCase(Locale.FRENCH);
                     if (!name.contains(needle) && !description.contains(needle)) {
                         continue;
                     }
@@ -183,19 +183,30 @@ public class ShopRepository {
     }
 
     public Result<Products> addProduct(Products product) {
+        return saveProduct(product, false);
+    }
+
+    public Result<Products> updateProduct(Products product) {
+        return saveProduct(product, true);
+    }
+
+    private Result<Products> saveProduct(Products product, boolean mustExist) {
         try {
             if (product == null || isBlank(product.getPname()) || isBlank(product.getPrice())
                     || isBlank(product.getDescription()) || isBlank(product.getImage())) {
-                return Result.fail("Name, description, price and image are required");
+                return Result.fail("Nom, description, prix et image sont obligatoires");
             }
             if (isBlank(product.getPid())) {
-                product.setPid(String.valueOf(System.currentTimeMillis()));
+                product.setPid("p" + System.currentTimeMillis());
+            }
+            if (mustExist && !products().has(product.getPid())) {
+                return Result.fail("Produit introuvable");
             }
             products().put(product.getPid(), productToJson(product));
             persist();
             return Result.ok(product);
         } catch (JSONException e) {
-            return Result.fail("Unable to save product");
+            return Result.fail("Impossible d'enregistrer le produit");
         }
     }
 
@@ -208,24 +219,40 @@ public class ShopRepository {
         return true;
     }
 
-    public void addToCart(String phone, Cart item) {
+    public Result<Void> addToCart(String phone, Cart item) {
         if (isBlank(phone) || item == null || isBlank(item.getPid())) {
-            return;
+            return Result.fail("Produit invalide");
         }
         try {
+            Products product = getProduct(item.getPid());
+            if (product == null) {
+                return Result.fail("Produit introuvable");
+            }
             JSONObject userCart = cartFor(phone);
+            int already = 0;
+            if (userCart.has(item.getPid())) {
+                already = parseQuantity(userCart.getJSONObject(item.getPid()).optString("quantity"));
+            }
+            int requested = parseQuantity(item.getQuantity());
+            int next = already + requested;
+            if (product.getStock() <= 0) {
+                return Result.fail("Rupture de stock");
+            }
+            if (next > product.getStock()) {
+                return Result.fail("Stock insuffisant (" + product.getStock() + " disponible(s))");
+            }
             if (userCart.has(item.getPid())) {
                 JSONObject existing = userCart.getJSONObject(item.getPid());
-                int quantity = parseQuantity(existing.optString("quantity"))
-                        + parseQuantity(item.getQuantity());
-                existing.put("quantity", String.valueOf(quantity));
+                existing.put("quantity", String.valueOf(next));
                 existing.put("price", item.getPrice());
                 existing.put("pname", item.getPname());
             } else {
                 userCart.put(item.getPid(), cartToJson(item));
             }
             persist();
-        } catch (JSONException ignored) {
+            return Result.ok(null);
+        } catch (JSONException e) {
+            return Result.fail("Impossible d'ajouter au panier");
         }
     }
 
@@ -242,19 +269,26 @@ public class ShopRepository {
         return items;
     }
 
-    public void updateCartQuantity(String phone, String pid, int quantity) {
+    public Result<Void> updateCartQuantity(String phone, String pid, int quantity) {
         try {
             JSONObject userCart = cartFor(phone);
             if (!userCart.has(pid)) {
-                return;
+                return Result.fail("Article introuvable dans le panier");
             }
             if (quantity <= 0) {
                 userCart.remove(pid);
-            } else {
-                userCart.getJSONObject(pid).put("quantity", String.valueOf(quantity));
+                persist();
+                return Result.ok(null);
             }
+            Products product = getProduct(pid);
+            if (product != null && quantity > product.getStock()) {
+                return Result.fail("Stock insuffisant (" + product.getStock() + " disponible(s))");
+            }
+            userCart.getJSONObject(pid).put("quantity", String.valueOf(quantity));
             persist();
-        } catch (JSONException ignored) {
+            return Result.ok(null);
+        } catch (JSONException e) {
+            return Result.fail("Impossible de modifier la quantité");
         }
     }
 
@@ -282,6 +316,10 @@ public class ShopRepository {
         return total;
     }
 
+    public ShopPricing.Quote quoteCart(String phone, String promoCode) {
+        return ShopPricing.quote(cartTotal(phone), promoCode);
+    }
+
     public static int lineTotal(Cart item) {
         if (item == null) {
             return 0;
@@ -291,13 +329,32 @@ public class ShopRepository {
 
     public Result<Order> placeOrder(String phone, String name, String address, String city,
                                     String date, String time) {
+        return placeOrder(phone, name, address, city, date, time, "", ShopPricing.PAYMENT_COD);
+    }
+
+    public Result<Order> placeOrder(String phone, String name, String address, String city,
+                                    String date, String time, String promoCode, String paymentMethod) {
         try {
             List<Cart> items = getCart(phone);
             if (items.isEmpty()) {
-                return Result.fail("Your cart is empty");
+                return Result.fail("Votre panier est vide");
             }
             if (isBlank(name) || isBlank(address) || isBlank(city)) {
-                return Result.fail("Please fill name, address and city");
+                return Result.fail("Merci de renseigner le nom, l'adresse et la ville");
+            }
+            for (Cart item : items) {
+                Products product = getProduct(item.getPid());
+                int needed = parseQuantity(item.getQuantity());
+                if (product == null) {
+                    return Result.fail("Un produit du panier n'existe plus");
+                }
+                if (product.getStock() < needed) {
+                    return Result.fail("Stock insuffisant pour " + product.getPname());
+                }
+            }
+            ShopPricing.Quote quote = quoteCart(phone, promoCode);
+            if (!quote.promoValid) {
+                return Result.fail(quote.promoMessage);
             }
             Order order = new Order();
             order.setOid("O" + System.currentTimeMillis());
@@ -307,15 +364,26 @@ public class ShopRepository {
             order.setCity(city.trim());
             order.setDate(date);
             order.setTime(time);
-            order.setTotalAmount(String.valueOf(cartTotal(phone)));
-            order.setState(Order.STATE_NOT_SHIPPED);
+            order.setSubtotal(quote.subtotal);
+            order.setDiscount(quote.discount);
+            order.setShipping(quote.shipping);
+            order.setVat(quote.vat);
+            order.setPromoCode(quote.promoCode);
+            order.setPaymentMethod(isBlank(paymentMethod) ? ShopPricing.PAYMENT_COD : paymentMethod);
+            order.setTotalAmount(String.valueOf(quote.total));
+            order.setState(Order.STATE_PENDING);
             order.setProducts(new ArrayList<Cart>(items));
+            for (Cart item : items) {
+                JSONObject productJson = products().getJSONObject(item.getPid());
+                int stock = productJson.optInt("stock", 20) - parseQuantity(item.getQuantity());
+                productJson.put("stock", Math.max(0, stock));
+            }
             orders().put(order.getOid(), orderToJson(order));
             carts().put(phone, new JSONObject());
             persist();
             return Result.ok(order);
         } catch (JSONException e) {
-            return Result.fail("Unable to place order");
+            return Result.fail("Impossible de passer la commande");
         }
     }
 
@@ -330,12 +398,20 @@ public class ShopRepository {
     }
 
     public List<Order> getAllOrders() {
+        return getOrders(null);
+    }
+
+    public List<Order> getOrders(String stateFilter) {
         List<Order> result = new ArrayList<Order>();
+        String wanted = isBlank(stateFilter) ? null : Order.normalizeState(stateFilter);
         try {
             JSONObject table = orders();
             Iterator<String> keys = table.keys();
             while (keys.hasNext()) {
-                result.add(toOrder(table.getJSONObject(keys.next())));
+                Order order = toOrder(table.getJSONObject(keys.next()));
+                if (wanted == null || wanted.equals(order.getState())) {
+                    result.add(order);
+                }
             }
         } catch (JSONException ignored) {
         }
@@ -354,16 +430,37 @@ public class ShopRepository {
     }
 
     public boolean shipOrder(String oid) {
+        return setOrderState(oid, Order.STATE_SHIPPED);
+    }
+
+    public boolean deliverOrder(String oid) {
+        return setOrderState(oid, Order.STATE_DELIVERED);
+    }
+
+    public boolean setOrderState(String oid, String state) {
         try {
             if (oid == null || !orders().has(oid)) {
                 return false;
             }
-            orders().getJSONObject(oid).put("state", Order.STATE_SHIPPED);
+            orders().getJSONObject(oid).put("state", Order.normalizeState(state));
             persist();
             return true;
         } catch (JSONException e) {
             return false;
         }
+    }
+
+    public int revenueForDate(String date) {
+        int total = 0;
+        if (isBlank(date)) {
+            return 0;
+        }
+        for (Order order : getAllOrders()) {
+            if (date.equals(order.getDate())) {
+                total += parsePrice(order.getTotalAmount());
+            }
+        }
+        return total;
     }
 
     public static int parsePrice(String price) {
@@ -431,22 +528,22 @@ public class ShopRepository {
     }
 
     private void seedProducts(JSONObject products) throws JSONException {
-        addSeed(products, "p1", "Classic Cotton Tee", "Soft everyday t-shirt", "149", "tshirts", "tshirts");
-        addSeed(products, "p2", "Training Jersey", "Breathable sports shirt", "199", "sports", "sports");
-        addSeed(products, "p3", "Summer Dress", "Light floral dress", "299", "femaleDresses", "female_dresses");
-        addSeed(products, "p4", "Knit Sweater", "Warm knitted sweater", "249", "sweather", "sweather");
-        addSeed(products, "p5", "Urban Sunglasses", "UV protection glasses", "129", "glasses", "glasses");
-        addSeed(products, "p6", "Leather Tote", "Daily leather bag", "349", "purses_bags", "purses_bags");
-        addSeed(products, "p7", "Baseball Cap", "Adjustable cotton cap", "89", "hats", "hats");
-        addSeed(products, "p8", "City Sneakers", "Comfortable walking shoes", "399", "shoess", "shoess");
-        addSeed(products, "p9", "Wireless Headphones", "Bluetooth over-ear headset", "459", "headphoness", "headphoness");
-        addSeed(products, "p10", "14 Inch Notebook", "Everyday laptop", "4999", "laptops", "laptops");
-        addSeed(products, "p11", "Analog Watch", "Classic wrist watch", "279", "watches", "watches");
-        addSeed(products, "p12", "Smartphone X", "6.5 inch dual SIM phone", "3299", "mobiles", "mobiles");
+        addSeed(products, "p1", "Tee-shirt coton classique", "Tee-shirt du quotidien, coton doux", "149", "tshirts", "tshirts", 30);
+        addSeed(products, "p2", "Maillot d'entraînement", "Maillot respirant pour le sport", "199", "sports", "sports", 20);
+        addSeed(products, "p3", "Robe d'été", "Robe légère à motif floral", "299", "femaleDresses", "female_dresses", 15);
+        addSeed(products, "p4", "Pull en maille", "Pull chaud en maille", "249", "sweather", "sweather", 12);
+        addSeed(products, "p5", "Lunettes urbaines", "Lunettes avec protection UV", "129", "glasses", "glasses", 10);
+        addSeed(products, "p6", "Sac cabas en cuir", "Sac cabas pour tous les jours", "349", "purses_bags", "purses_bags", 8);
+        addSeed(products, "p7", "Casquette", "Casquette coton réglable", "89", "hats", "hats", 6);
+        addSeed(products, "p8", "Baskets ville", "Baskets confortables pour marcher", "399", "shoess", "shoess", 10);
+        addSeed(products, "p9", "Casque sans fil", "Casque Bluetooth circum-aural", "459", "headphoness", "headphoness", 7);
+        addSeed(products, "p10", "Ordinateur 14 pouces", "Portable du quotidien", "4999", "laptops", "laptops", 4);
+        addSeed(products, "p11", "Montre analogique", "Montre classique", "279", "watches", "watches", 9);
+        addSeed(products, "p12", "Smartphone X", "Téléphone 6,5 pouces dual SIM", "3299", "mobiles", "mobiles", 5);
     }
 
     private void addSeed(JSONObject products, String pid, String name, String description,
-                         String price, String category, String drawable) throws JSONException {
+                         String price, String category, String drawable, int stock) throws JSONException {
         JSONObject product = new JSONObject();
         product.put("pid", pid);
         product.put("pname", name);
@@ -456,6 +553,7 @@ public class ShopRepository {
         product.put("category", category);
         product.put("date", "01/01/2026");
         product.put("time", "10:00:00");
+        product.put("stock", stock);
         products.put(pid, product);
     }
 
@@ -529,6 +627,7 @@ public class ShopRepository {
         product.setCategory(json.optString("category"));
         product.setDate(json.optString("date"));
         product.setTime(json.optString("time"));
+        product.setStock(json.optInt("stock", 20));
         return product;
     }
 
@@ -542,6 +641,7 @@ public class ShopRepository {
         json.put("category", product.getCategory());
         json.put("date", product.getDate());
         json.put("time", product.getTime());
+        json.put("stock", product.getStock());
         return json;
     }
 
@@ -576,6 +676,12 @@ public class ShopRepository {
         order.setTime(json.optString("time"));
         order.setTotalAmount(json.optString("totalAmount"));
         order.setState(json.optString("state"));
+        order.setPaymentMethod(json.optString("paymentMethod", ShopPricing.PAYMENT_COD));
+        order.setPromoCode(json.optString("promoCode"));
+        order.setSubtotal(json.optInt("subtotal"));
+        order.setDiscount(json.optInt("discount"));
+        order.setShipping(json.optInt("shipping"));
+        order.setVat(json.optInt("vat"));
         List<Cart> items = new ArrayList<Cart>();
         JSONArray products = json.optJSONArray("products");
         if (products != null) {
@@ -598,6 +704,12 @@ public class ShopRepository {
         json.put("time", order.getTime());
         json.put("totalAmount", order.getTotalAmount());
         json.put("state", order.getState());
+        json.put("paymentMethod", order.getPaymentMethod());
+        json.put("promoCode", order.getPromoCode());
+        json.put("subtotal", order.getSubtotal());
+        json.put("discount", order.getDiscount());
+        json.put("shipping", order.getShipping());
+        json.put("vat", order.getVat());
         JSONArray products = new JSONArray();
         if (order.getProducts() != null) {
             for (Cart item : order.getProducts()) {

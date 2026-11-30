@@ -35,15 +35,19 @@
             android:theme="@style/AppTheme.NoActionBar" />
         <activity
             android:name=".ProductDetailsActivity"
-            android:label="Product"
+            android:label="@string/app_name"
             android:theme="@style/AppTheme.WithActionBar" />
         <activity
             android:name=".CartActivity"
-            android:label="Cart"
+            android:label="@string/nav_cart"
             android:theme="@style/AppTheme.WithActionBar" />
         <activity
             android:name=".ConfirmFinalOrderActivity"
             android:label="@string/confirm_order"
+            android:theme="@style/AppTheme.WithActionBar" />
+        <activity
+            android:name=".OrderConfirmationActivity"
+            android:label="@string/order_confirmed"
             android:theme="@style/AppTheme.WithActionBar" />
         <activity
             android:name=".SettingsActivity"
@@ -55,19 +59,19 @@
             android:theme="@style/AppTheme.WithActionBar" />
         <activity
             android:name=".CategoryListActivity"
-            android:label="Categories"
+            android:label="@string/categories_title"
             android:theme="@style/AppTheme.WithActionBar" />
         <activity
             android:name=".OrdersActivity"
-            android:label="Orders"
+            android:label="@string/nav_orders"
             android:theme="@style/AppTheme.WithActionBar" />
         <activity
             android:name=".AdminCategoryActivity"
-            android:label="Admin"
+            android:label="@string/admin_title"
             android:theme="@style/AppTheme.WithActionBar" />
         <activity
             android:name=".AdminAddNewProductActivity"
-            android:label="Add product"
+            android:label="@string/add_product"
             android:theme="@style/AppTheme.WithActionBar" />
         <activity
             android:name=".AdminNewOrdersActivity"

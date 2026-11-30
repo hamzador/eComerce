@@ -28,7 +28,7 @@ public class ForgetPasswordActivity extends AppCompatActivity {
                         passwordInput.getText().toString()
                 );
                 Toast.makeText(ForgetPasswordActivity.this, result.success
-                        ? "Password updated. You can login now."
+                        ? getString(R.string.password_updated)
                         : result.message, Toast.LENGTH_LONG).show();
                 if (result.success) {
                     finish();

@@ -9,6 +9,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -32,17 +33,23 @@ public class OrdersActivity extends AppCompatActivity {
         TextView emptyView = findViewById(R.id.empty_orders);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         List<Order> orders = ShopRepository.get().getOrdersForUser(PreValent.CurrentOnLineUser.getPhone());
-        recyclerView.setAdapter(new OrderAdapter(orders, false));
+        recyclerView.setAdapter(new OrderAdapter(orders, false, null));
         emptyView.setVisibility(orders.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    public interface OnOrdersChanged {
+        void onChanged();
     }
 
     public static class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.Holder> {
         private final List<Order> orders;
         private final boolean adminMode;
+        private final OnOrdersChanged listener;
 
-        OrderAdapter(List<Order> orders, boolean adminMode) {
+        OrderAdapter(List<Order> orders, boolean adminMode, OnOrdersChanged listener) {
             this.orders = orders == null ? new ArrayList<Order>() : orders;
             this.adminMode = adminMode;
+            this.listener = listener;
         }
 
         @NonNull
@@ -57,12 +64,32 @@ public class OrdersActivity extends AppCompatActivity {
             final Order order = orders.get(position);
             holder.name.setText(order.getName());
             holder.phone.setText(order.getPhone());
-            holder.total.setText("Total: " + order.getTotalAmount() + " DH");
+            holder.total.setText(holder.itemView.getContext()
+                    .getString(R.string.total_price) + " : " + order.getTotalAmount() + " DH");
             holder.address.setText(order.getAddress() + ", " + order.getCity());
             holder.date.setText(order.getDate() + " " + order.getTime());
-            holder.state.setText(order.getState());
-            holder.shipBtn.setVisibility(adminMode && Order.STATE_NOT_SHIPPED.equals(order.getState())
-                    ? View.VISIBLE : View.GONE);
+            holder.state.setText(order.labelFr());
+            holder.payment.setText(order.paymentLabelFr());
+            int color = R.color.warning;
+            if (Order.STATE_SHIPPED.equals(order.getState())) {
+                color = R.color.colorPrimary;
+            } else if (Order.STATE_DELIVERED.equals(order.getState())) {
+                color = R.color.success;
+            }
+            holder.state.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), color));
+
+            if (!adminMode) {
+                holder.shipBtn.setVisibility(View.GONE);
+            } else if (Order.STATE_PENDING.equals(order.getState())) {
+                holder.shipBtn.setVisibility(View.VISIBLE);
+                holder.shipBtn.setText(R.string.ship);
+            } else if (Order.STATE_SHIPPED.equals(order.getState())) {
+                holder.shipBtn.setVisibility(View.VISIBLE);
+                holder.shipBtn.setText(R.string.deliver);
+            } else {
+                holder.shipBtn.setVisibility(View.GONE);
+            }
+
             holder.productsBtn.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
@@ -74,9 +101,17 @@ public class OrdersActivity extends AppCompatActivity {
             holder.shipBtn.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    ShopRepository.get().shipOrder(order.getOid());
-                    order.setState(Order.STATE_SHIPPED);
-                    notifyItemChanged(holder.getBindingAdapterPosition());
+                    if (Order.STATE_PENDING.equals(order.getState())) {
+                        ShopRepository.get().shipOrder(order.getOid());
+                    } else {
+                        ShopRepository.get().deliverOrder(order.getOid());
+                    }
+                    if (listener != null) {
+                        listener.onChanged();
+                    } else {
+                        order.setState(ShopRepository.get().getOrder(order.getOid()).getState());
+                        notifyItemChanged(holder.getBindingAdapterPosition());
+                    }
                 }
             });
         }
@@ -87,8 +122,9 @@ public class OrdersActivity extends AppCompatActivity {
         }
 
         static class Holder extends RecyclerView.ViewHolder {
-            final TextView name, phone, total, address, date, state;
-            final View productsBtn, shipBtn;
+            final TextView name, phone, total, address, date, state, payment;
+            final android.widget.Button shipBtn;
+            final View productsBtn;
 
             Holder(View itemView) {
                 super(itemView);
@@ -98,6 +134,7 @@ public class OrdersActivity extends AppCompatActivity {
                 address = itemView.findViewById(R.id.order_address);
                 date = itemView.findViewById(R.id.order_date_time);
                 state = itemView.findViewById(R.id.order_state);
+                payment = itemView.findViewById(R.id.order_payment);
                 productsBtn = itemView.findViewById(R.id.show_products_btn);
                 shipBtn = itemView.findViewById(R.id.ship_order_btn);
             }

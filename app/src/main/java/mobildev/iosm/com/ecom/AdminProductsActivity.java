@@ -1,6 +1,7 @@
 package mobildev.iosm.com.ecom;
 
 import android.content.DialogInterface;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
@@ -47,16 +48,24 @@ public class AdminProductsActivity extends AppCompatActivity implements ProductA
     public void onProductClick(final Products product) {
         new AlertDialog.Builder(this)
                 .setTitle(product.getPname())
-                .setMessage("Delete this product from the catalog?")
-                .setPositiveButton("Delete", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        ShopRepository.get().deleteProduct(product.getPid());
-                        Toast.makeText(AdminProductsActivity.this, "Product deleted", Toast.LENGTH_SHORT).show();
-                        refresh();
-                    }
-                })
-                .setNegativeButton("Cancel", null)
+                .setItems(new CharSequence[]{getString(R.string.edit_product), getString(R.string.delete)},
+                        new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface dialog, int which) {
+                                if (which == 0) {
+                                    Intent intent = new Intent(AdminProductsActivity.this,
+                                            AdminAddNewProductActivity.class);
+                                    intent.putExtra("pid", product.getPid());
+                                    intent.putExtra("category", product.getCategory());
+                                    startActivity(intent);
+                                } else {
+                                    ShopRepository.get().deleteProduct(product.getPid());
+                                    Toast.makeText(AdminProductsActivity.this,
+                                            R.string.product_deleted, Toast.LENGTH_SHORT).show();
+                                    refresh();
+                                }
+                            }
+                        })
                 .show();
     }
 }

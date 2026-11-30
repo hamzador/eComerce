@@ -9,12 +9,18 @@ public class Products {
     private String pid;
     private String date;
     private String time;
+    private int stock = 20;
 
     public Products() {
     }
 
     public Products(String pname, String description, String price, String image,
                     String category, String pid, String date, String time) {
+        this(pname, description, price, image, category, pid, date, time, 20);
+    }
+
+    public Products(String pname, String description, String price, String image,
+                    String category, String pid, String date, String time, int stock) {
         this.pname = pname;
         this.description = description;
         this.price = price;
@@ -23,6 +29,7 @@ public class Products {
         this.pid = pid;
         this.date = date;
         this.time = time;
+        this.stock = stock;
     }
 
     public String getPname() {
@@ -87,5 +94,17 @@ public class Products {
 
     public void setTime(String time) {
         this.time = time;
+    }
+
+    public int getStock() {
+        return stock;
+    }
+
+    public void setStock(int stock) {
+        this.stock = Math.max(0, stock);
+    }
+
+    public boolean isInStock() {
+        return stock > 0;
     }
 }

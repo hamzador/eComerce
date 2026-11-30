@@ -48,11 +48,13 @@ public class CartAdapter extends RecyclerView.Adapter<CartViewHolder> {
     public void onBindViewHolder(@NonNull CartViewHolder holder, int position) {
         final Cart item = items.get(position);
         holder.txtProductName.setText(item.getPname());
-        holder.txtProductQuantity.setText("Qty = " + item.getQuantity());
+        holder.txtProductQuantity.setText(holder.itemView.getContext()
+                .getString(R.string.qty_label, item.getQuantity()));
         if (showLineTotal) {
             holder.txtProductPrice.setText(ShopRepository.lineTotal(item) + " DH");
         } else {
-            holder.txtProductPrice.setText("Price = " + item.getPrice() + " DH");
+            holder.txtProductPrice.setText(holder.itemView.getContext()
+                    .getString(R.string.price_format, item.getPrice()));
         }
         holder.itemView.setOnClickListener(new View.OnClickListener() {
             @Override

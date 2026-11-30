@@ -10,7 +10,7 @@ import mobildev.iosm.com.ecom.R;
 import mobildev.iosm.com.ecom.interfaces.ItemClickListner;
 
 public class ProductViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
-    public TextView txtProductName, txtProductDescreption, txtProductPrice;
+    public TextView txtProductName, txtProductDescreption, txtProductPrice, txtProductStock;
     public ImageView imageView;
     public ItemClickListner listner;
 
@@ -20,6 +20,7 @@ public class ProductViewHolder extends RecyclerView.ViewHolder implements View.O
         txtProductName = itemView.findViewById(R.id.product_name);
         txtProductDescreption = itemView.findViewById(R.id.product_description);
         txtProductPrice = itemView.findViewById(R.id.product_price);
+        txtProductStock = itemView.findViewById(R.id.product_stock);
         itemView.setOnClickListener(this);
     }
 

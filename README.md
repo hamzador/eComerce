@@ -1,49 +1,37 @@
 # eCom
 
-Application Android e-commerce locale, désormais utilisable de bout en bout sans Firebase.
+Boutique e-commerce locale : application Android et version web, utilisables de bout en bout sans Firebase.
 
-## État précédent
-
-Le dépôt d’origine (2019) était un tutoriel inachevé :
-
-- connexion / inscription / catalogue / fiche produit / écran admin partiels
-- ajout au panier incomplet (écriture Firebase sans confirmation)
-- panier sans total ni paiement
-- commandes, profil, recherche, catégories et mot de passe oublié non branchés
-- dépendance à un projet Firebase de 2019 et à JCenter (indisponible)
-
-## Ce qui fonctionne maintenant
-
-Tout le parcours boutique est local (données persistées sur l’appareil) :
-
-1. Inscription, connexion client / admin, se souvenir de moi, mot de passe oublié, déconnexion
-2. Catalogue prérempli (12 produits), recherche, filtre par catégorie
-3. Fiche produit, quantité, ajout au panier
-4. Panier avec total, modification de quantité, suppression, checkout
-5. Commande avec adresse, historique et statut (non expédiée / expédiée)
-6. Profil (nom, adresse, photo)
-7. Admin : ajout de produit par catégorie, liste / suppression, commandes, expédition
-
-Comptes de démo :
+## Comptes de démo
 
 | Rôle   | Téléphone  | Mot de passe |
 |--------|------------|--------------|
 | Client | 0612345678 | user123      |
 | Admin  | 0000       | admin        |
 
-## Lancer l’app
+Codes promo : `WELCOME10` (−10 %), `ATLAS50` (−50 DH), `LIVRAISON` (port offert). Livraison offerte dès 500 DH. TVA 20 %. Paiement à la livraison.
 
-Android Studio Hedgehog+ / JDK 17+, puis *Open* sur ce dossier et *Run*.
+## Version web
+
+```bash
+cd web && python3 -m http.server 8765 --bind 127.0.0.1
+```
+
+Puis ouvrir `http://127.0.0.1:8765`. Catalogue, panier, checkout, commandes et admin (édition, filtres, CA du jour) fonctionnent dans le navigateur. Les données restent dans `localStorage`.
+
+## Application Android
+
+Android Studio / JDK 17+, *Open* sur ce dossier, puis *Run*.
 
 ```bash
 ./gradlew :app:assembleDebug
 ```
 
-L’APK se trouve dans `app/build/outputs/apk/debug/`.
+L’APK est dans `app/build/outputs/apk/debug/`.
+
+Parcours : français, Material 3, stock, codes promo, TVA, livraison, confirmation de commande, admin (édition produit, filtres, CA du jour).
 
 ## Tests métier
-
-Les règles boutique (compte, panier, commande, recherche, admin) sont couvertes sans émulateur :
 
 ```bash
 ./scripts/run-shop-tests.sh

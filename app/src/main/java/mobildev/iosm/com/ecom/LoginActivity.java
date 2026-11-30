@@ -49,7 +49,7 @@ public class LoginActivity extends AppCompatActivity {
         adminLink.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                loginBtn.setText("Login Admin");
+                loginBtn.setText(R.string.login_admin);
                 adminLink.setVisibility(View.INVISIBLE);
                 notAdminLink.setVisibility(View.VISIBLE);
                 adminMode = true;
@@ -58,7 +58,7 @@ public class LoginActivity extends AppCompatActivity {
         notAdminLink.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                loginBtn.setText("Login");
+                loginBtn.setText(R.string.login);
                 adminLink.setVisibility(View.VISIBLE);
                 notAdminLink.setVisibility(View.INVISIBLE);
                 adminMode = false;
@@ -76,12 +76,8 @@ public class LoginActivity extends AppCompatActivity {
         String password = inputPassword.getText().toString();
         String phoneNbr = inputPhoneNbr.getText().toString();
 
-        if (TextUtils.isEmpty(phoneNbr)) {
-            Toast.makeText(this, "Please write your phone number", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        if (TextUtils.isEmpty(password)) {
-            Toast.makeText(this, "Please write your password", Toast.LENGTH_SHORT).show();
+        if (TextUtils.isEmpty(phoneNbr) || TextUtils.isEmpty(password)) {
+            Toast.makeText(this, R.string.phone_number, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -105,7 +101,7 @@ public class LoginActivity extends AppCompatActivity {
             new SessionPrefs(this).clear();
         }
 
-        Toast.makeText(this, adminMode ? "Welcome Admin" : "Logged in successfully", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, adminMode ? R.string.welcome_admin : R.string.logged_in, Toast.LENGTH_SHORT).show();
         Intent intent = new Intent(this, adminMode ? AdminCategoryActivity.class : HomeActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
