@@ -7,6 +7,7 @@ public class Order {
     public static final String STATE_PENDING = "pending";
     public static final String STATE_SHIPPED = "shipped";
     public static final String STATE_DELIVERED = "delivered";
+    public static final String STATE_CANCELLED = "cancelled";
     public static final String STATE_NOT_SHIPPED = STATE_PENDING;
 
     public static final String PAYMENT_COD = "cod";
@@ -46,6 +47,10 @@ public class Order {
                 || "livree".equalsIgnoreCase(raw)) {
             return STATE_DELIVERED;
         }
+        if ("Cancelled".equalsIgnoreCase(raw) || "canceled".equalsIgnoreCase(raw)
+                || "annulée".equalsIgnoreCase(raw) || "annulee".equalsIgnoreCase(raw)) {
+            return STATE_CANCELLED;
+        }
         return raw;
     }
 
@@ -57,7 +62,45 @@ public class Order {
         if (STATE_DELIVERED.equals(normalized)) {
             return "Livrée";
         }
+        if (STATE_CANCELLED.equals(normalized)) {
+            return "Annulée";
+        }
         return "En attente";
+    }
+
+    public boolean canCancel() {
+        return STATE_PENDING.equals(getState());
+    }
+
+    public String receiptText() {
+        StringBuilder builder = new StringBuilder();
+        builder.append("eCom — ticket de commande\n");
+        builder.append("Commande ").append(oid == null ? "" : oid).append("\n");
+        builder.append(date == null ? "" : date).append(" ").append(time == null ? "" : time).append("\n");
+        builder.append(name == null ? "" : name).append("\n");
+        builder.append(address == null ? "" : address).append(", ").append(city == null ? "" : city).append("\n");
+        builder.append(paymentLabelFr()).append("\n");
+        builder.append(labelFr()).append("\n");
+        if (products != null) {
+            for (Cart item : products) {
+                builder.append("- ").append(item.getPname());
+                String variant = item.variantLabel();
+                if (variant.length() > 0) {
+                    builder.append(" (").append(variant).append(")");
+                }
+                builder.append(" × ").append(item.getQuantity())
+                        .append(" = ").append(item.getPrice()).append(" DH\n");
+            }
+        }
+        if (promoCode != null && promoCode.length() > 0) {
+            builder.append("Code ").append(promoCode).append("\n");
+        }
+        builder.append("Sous-total ").append(subtotal).append(" DH\n");
+        builder.append("Remise −").append(discount).append(" DH\n");
+        builder.append("Livraison ").append(shipping).append(" DH\n");
+        builder.append("TVA ").append(vat).append(" DH\n");
+        builder.append("Total ").append(totalAmount == null ? "" : totalAmount).append(" DH\n");
+        return builder.toString();
     }
 
     public String paymentLabelFr() {

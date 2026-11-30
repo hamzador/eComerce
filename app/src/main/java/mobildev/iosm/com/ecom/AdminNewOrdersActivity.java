@@ -1,9 +1,13 @@
 package mobildev.iosm.com.ecom;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.TextView;
 
@@ -41,6 +45,7 @@ public class AdminNewOrdersActivity extends AppCompatActivity implements OrdersA
         ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
                 this, R.array.order_filters, android.R.layout.simple_spinner_dropdown_item);
         filter.setAdapter(adapter);
+        findViewById(R.id.admin_period).setVisibility(View.VISIBLE);
         filter.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
@@ -50,6 +55,8 @@ public class AdminNewOrdersActivity extends AppCompatActivity implements OrdersA
                     currentFilter = Order.STATE_SHIPPED;
                 } else if (position == 3) {
                     currentFilter = Order.STATE_DELIVERED;
+                } else if (position == 4) {
+                    currentFilter = Order.STATE_CANCELLED;
                 } else {
                     currentFilter = null;
                 }
@@ -58,6 +65,32 @@ public class AdminNewOrdersActivity extends AppCompatActivity implements OrdersA
 
             @Override
             public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
+        TextWatcher watcher = new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                refresh();
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        };
+        ((EditText) findViewById(R.id.from_date)).addTextChangedListener(watcher);
+        ((EditText) findViewById(R.id.to_date)).addTextChangedListener(watcher);
+        findViewById(R.id.export_csv_btn).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent share = new Intent(Intent.ACTION_SEND);
+                share.setType("text/csv");
+                share.putExtra(Intent.EXTRA_SUBJECT, "commandes.csv");
+                share.putExtra(Intent.EXTRA_TEXT, ShopRepository.get().exportOrdersCsv());
+                startActivity(Intent.createChooser(share, getString(R.string.export_csv)));
             }
         });
         refresh();
@@ -77,9 +110,21 @@ public class AdminNewOrdersActivity extends AppCompatActivity implements OrdersA
     private void refresh() {
         String today = new SimpleDateFormat("dd/MM/yyyy", Locale.FRANCE)
                 .format(Calendar.getInstance().getTime());
-        revenueView.setText(getString(R.string.today_revenue, ShopRepository.get().revenueForDate(today)));
+        String from = text(R.id.from_date);
+        String to = text(R.id.to_date);
+        if (from.length() > 0 && to.length() > 0) {
+            revenueView.setText(getString(R.string.period_revenue,
+                    ShopRepository.get().revenueBetween(from, to)));
+        } else {
+            revenueView.setText(getString(R.string.today_revenue, ShopRepository.get().revenueForDate(today)));
+        }
         List<Order> orders = ShopRepository.get().getOrders(currentFilter);
         recyclerView.setAdapter(new OrdersActivity.OrderAdapter(orders, true, this));
         emptyView.setVisibility(orders.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    private String text(int id) {
+        EditText field = findViewById(id);
+        return field.getText() == null ? "" : field.getText().toString().trim();
     }
 }

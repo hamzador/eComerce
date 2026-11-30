@@ -42,6 +42,14 @@ public class AdminProductsActivity extends AppCompatActivity implements ProductA
     private void refresh() {
         adapter.submit(ShopRepository.get().getProducts());
         emptyView.setVisibility(adapter.getItemCount() == 0 ? View.VISIBLE : View.GONE);
+        TextView banner = findViewById(R.id.low_stock_banner);
+        int low = ShopRepository.get().getLowStock().size();
+        if (low > 0) {
+            banner.setVisibility(View.VISIBLE);
+            banner.setText(getString(R.string.low_stock_banner, low));
+        } else {
+            banner.setVisibility(View.GONE);
+        }
     }
 
     @Override

@@ -6,6 +6,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -33,7 +34,12 @@ public class OrdersActivity extends AppCompatActivity {
         TextView emptyView = findViewById(R.id.empty_orders);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         List<Order> orders = ShopRepository.get().getOrdersForUser(PreValent.CurrentOnLineUser.getPhone());
-        recyclerView.setAdapter(new OrderAdapter(orders, false, null));
+        recyclerView.setAdapter(new OrderAdapter(orders, false, new OnOrdersChanged() {
+            @Override
+            public void onChanged() {
+                recreate();
+            }
+        }));
         emptyView.setVisibility(orders.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
@@ -75,8 +81,41 @@ public class OrdersActivity extends AppCompatActivity {
                 color = R.color.colorPrimary;
             } else if (Order.STATE_DELIVERED.equals(order.getState())) {
                 color = R.color.success;
+            } else if (Order.STATE_CANCELLED.equals(order.getState())) {
+                color = R.color.danger;
             }
             holder.state.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), color));
+
+            boolean canCancel = !adminMode && order.canCancel();
+            holder.cancelBtn.setVisibility(canCancel ? View.VISIBLE : View.GONE);
+            holder.printBtn.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Intent share = new Intent(Intent.ACTION_SEND);
+                    share.setType("text/plain");
+                    share.putExtra(Intent.EXTRA_SUBJECT, "Commande " + order.getOid());
+                    share.putExtra(Intent.EXTRA_TEXT, order.receiptText());
+                    v.getContext().startActivity(Intent.createChooser(share, v.getContext().getString(R.string.print_receipt)));
+                }
+            });
+            holder.cancelBtn.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    ShopRepository.Result<Order> result = ShopRepository.get()
+                            .cancelOrder(order.getOid(), order.getPhone());
+                    if (!result.success) {
+                        Toast.makeText(v.getContext(), result.message, Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    Toast.makeText(v.getContext(), R.string.order_cancelled, Toast.LENGTH_SHORT).show();
+                    if (listener != null) {
+                        listener.onChanged();
+                    } else {
+                        order.setState(Order.STATE_CANCELLED);
+                        notifyItemChanged(holder.getBindingAdapterPosition());
+                    }
+                }
+            });
 
             if (!adminMode) {
                 holder.shipBtn.setVisibility(View.GONE);
@@ -124,6 +163,8 @@ public class OrdersActivity extends AppCompatActivity {
         static class Holder extends RecyclerView.ViewHolder {
             final TextView name, phone, total, address, date, state, payment;
             final android.widget.Button shipBtn;
+            final android.widget.Button cancelBtn;
+            final android.widget.Button printBtn;
             final View productsBtn;
 
             Holder(View itemView) {
@@ -137,6 +178,8 @@ public class OrdersActivity extends AppCompatActivity {
                 payment = itemView.findViewById(R.id.order_payment);
                 productsBtn = itemView.findViewById(R.id.show_products_btn);
                 shipBtn = itemView.findViewById(R.id.ship_order_btn);
+                cancelBtn = itemView.findViewById(R.id.cancel_order_btn);
+                printBtn = itemView.findViewById(R.id.print_receipt_btn);
             }
         }
     }

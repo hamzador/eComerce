@@ -71,6 +71,12 @@ public class HomeActivity extends AppCompatActivity
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         adapter = new ProductAdapter(this);
         recyclerView.setAdapter(adapter);
+        CatalogFilters.bind(this, new Runnable() {
+            @Override
+            public void run() {
+                refreshCatalog();
+            }
+        });
     }
 
     @Override
@@ -79,13 +85,17 @@ public class HomeActivity extends AppCompatActivity
         if (PreValent.CurrentOnLineUser == null) {
             return;
         }
-        adapter.submit(ShopRepository.get().getProducts());
-        emptyView.setVisibility(adapter.getItemCount() == 0 ? View.VISIBLE : View.GONE);
+        refreshCatalog();
         NavigationView navigationView = findViewById(R.id.nav_view);
         View headerView = navigationView.getHeaderView(0);
         ((TextView) headerView.findViewById(R.id.user_profile_name)).setText(PreValent.CurrentOnLineUser.getUsername());
         ImageBinder.bind((CircleImageView) headerView.findViewById(R.id.user_profile_image),
                 PreValent.CurrentOnLineUser.getImage());
+    }
+
+    private void refreshCatalog() {
+        adapter.submit(ShopRepository.get().getProducts(CatalogFilters.read(this, null, null)));
+        emptyView.setVisibility(adapter.getItemCount() == 0 ? View.VISIBLE : View.GONE);
     }
 
     @Override
@@ -127,6 +137,8 @@ public class HomeActivity extends AppCompatActivity
             startActivity(new Intent(this, CartActivity.class));
         } else if (id == R.id.nav_orders) {
             startActivity(new Intent(this, OrdersActivity.class));
+        } else if (id == R.id.nav_favorites) {
+            startActivity(new Intent(this, FavoritesActivity.class));
         } else if (id == R.id.nav_categories) {
             startActivity(new Intent(this, CategoryListActivity.class));
         } else if (id == R.id.nav_settings) {

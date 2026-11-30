@@ -66,6 +66,14 @@
             android:label="@string/nav_orders"
             android:theme="@style/AppTheme.WithActionBar" />
         <activity
+            android:name=".FavoritesActivity"
+            android:label="@string/favorites_title"
+            android:theme="@style/AppTheme.WithActionBar" />
+        <activity
+            android:name=".AdminPromosActivity"
+            android:label="@string/promos_title"
+            android:theme="@style/AppTheme.WithActionBar" />
+        <activity
             android:name=".AdminCategoryActivity"
             android:label="@string/admin_title"
             android:theme="@style/AppTheme.WithActionBar" />

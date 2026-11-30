@@ -34,6 +34,12 @@ public class AdminCategoryActivity extends AppCompatActivity {
                 startActivity(new Intent(AdminCategoryActivity.this, AdminNewOrdersActivity.class));
             }
         });
+        findViewById(R.id.admin_promos_btn).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(AdminCategoryActivity.this, AdminPromosActivity.class));
+            }
+        });
         findViewById(R.id.admin_maintain_products_btn).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {

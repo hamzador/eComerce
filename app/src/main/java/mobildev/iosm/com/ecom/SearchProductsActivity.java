@@ -38,7 +38,7 @@ public class SearchProductsActivity extends AppCompatActivity implements Product
         category = getIntent().getStringExtra(EXTRA_CATEGORY);
         String title = getIntent().getStringExtra(EXTRA_TITLE);
         if (getSupportActionBar() != null) {
-            getSupportActionBar().setTitle(title == null ? "Search" : title);
+            getSupportActionBar().setTitle(title == null ? getString(R.string.action_search) : title);
         }
 
         EditText searchInput = findViewById(R.id.search_product_name);
@@ -66,11 +66,18 @@ public class SearchProductsActivity extends AppCompatActivity implements Product
             public void afterTextChanged(Editable s) {
             }
         });
+        CatalogFilters.bind(this, new Runnable() {
+            @Override
+            public void run() {
+                refresh(searchInput.getText() == null ? "" : searchInput.getText().toString());
+            }
+        });
         refresh("");
     }
 
     private void refresh(String query) {
-        List<Products> products = ShopRepository.get().getProducts(category, query);
+        List<Products> products = ShopRepository.get()
+                .getProducts(CatalogFilters.read(this, category, query));
         adapter.submit(products);
         emptyView.setVisibility(products.isEmpty() ? View.VISIBLE : View.GONE);
     }

@@ -15,6 +15,8 @@
         android:inputType="text"
         android:padding="16dp" />
 
+    <include layout="@layout/catalog_filters" />
+
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent">

@@ -9,15 +9,15 @@ Boutique e-commerce locale : application Android et version web, utilisables de 
 | Client | 0612345678 | user123      |
 | Admin  | 0000       | admin        |
 
-Codes promo : `WELCOME10` (−10 %), `ATLAS50` (−50 DH), `LIVRAISON` (port offert). Livraison offerte dès 500 DH. TVA 20 %. Paiement à la livraison.
+Codes promo (éditables côté admin) : `WELCOME10` (−10 %), `ATLAS50` (−50 DH), `LIVRAISON` (port offert). Livraison offerte dès 500 DH. TVA 20 %. Paiement à la livraison.
 
-## Version web
+## Version web (PWA)
 
 ```bash
 cd web && python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
-Puis ouvrir `http://127.0.0.1:8765`. Catalogue, panier, checkout, commandes et admin (édition, filtres, CA du jour) fonctionnent dans le navigateur. Les données restent dans `localStorage`.
+Puis ouvrir `http://127.0.0.1:8765`. Catalogue avec photos, tailles / couleurs, avis, favoris, carnet d’adresses, annulation, ticket imprimable, admin (stock bas, codes promo, CA, export CSV). L’app est installable (manifest + service worker). Les données restent dans `localStorage`.
 
 ## Application Android
 
@@ -29,7 +29,7 @@ Android Studio / JDK 17+, *Open* sur ce dossier, puis *Run*.
 
 L’APK est dans `app/build/outputs/apk/debug/`.
 
-Parcours : français, Material 3, stock, codes promo, TVA, livraison, confirmation de commande, admin (édition produit, filtres, CA du jour).
+Parcours : français, Material 3, fiches produit (variantes, similaires, avis), favoris, adresses, filtres catalogue, confirmation, ticket, admin (stock bas, promos, CA, CSV).
 
 ## Tests métier
 

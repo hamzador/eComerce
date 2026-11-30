@@ -1,0 +1,19 @@
+{
+  "name": "eCom boutique",
+  "short_name": "eCom",
+  "description": "Boutique en ligne : catalogue, panier et admin",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#4c1d95",
+  "theme_color": "#7c3aed",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

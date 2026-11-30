@@ -122,16 +122,16 @@ public class CartActivity extends AppCompatActivity implements CartAdapter.Liste
                         int current = ShopRepository.parseQuantity(item.getQuantity());
                         if (which == 0) {
                             ShopRepository.Result<Void> result = ShopRepository.get().updateCartQuantity(
-                                    PreValent.CurrentOnLineUser.getPhone(), item.getPid(), current + 1);
+                                    PreValent.CurrentOnLineUser.getPhone(), item.lineKey(), current + 1);
                             if (!result.success) {
                                 Toast.makeText(CartActivity.this, result.message, Toast.LENGTH_SHORT).show();
                             }
                         } else if (which == 1) {
                             ShopRepository.get().updateCartQuantity(
-                                    PreValent.CurrentOnLineUser.getPhone(), item.getPid(), current - 1);
+                                    PreValent.CurrentOnLineUser.getPhone(), item.lineKey(), current - 1);
                         } else {
                             ShopRepository.get().removeFromCart(
-                                    PreValent.CurrentOnLineUser.getPhone(), item.getPid());
+                                    PreValent.CurrentOnLineUser.getPhone(), item.lineKey());
                         }
                         refresh();
                     }

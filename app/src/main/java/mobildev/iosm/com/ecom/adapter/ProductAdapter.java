@@ -54,9 +54,15 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductViewHolder> {
             holder.txtProductStock.setText(holder.itemView.getContext()
                     .getString(R.string.stock_label, product.getStock()));
             holder.txtProductStock.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.success));
+            if (holder.txtProductBadge != null) {
+                holder.txtProductBadge.setVisibility(View.GONE);
+            }
         } else {
             holder.txtProductStock.setText(R.string.out_of_stock);
             holder.txtProductStock.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.danger));
+            if (holder.txtProductBadge != null) {
+                holder.txtProductBadge.setVisibility(View.VISIBLE);
+            }
         }
         ImageBinder.bind(holder.imageView, product.getImage());
         holder.itemView.setOnClickListener(new View.OnClickListener() {

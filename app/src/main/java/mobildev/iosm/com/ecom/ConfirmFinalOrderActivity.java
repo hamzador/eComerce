@@ -3,6 +3,9 @@ package mobildev.iosm.com.ecom;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -12,9 +15,12 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.List;
 import java.util.Locale;
 
+import mobildev.iosm.com.ecom.Model.Address;
 import mobildev.iosm.com.ecom.Model.Order;
 import mobildev.iosm.com.ecom.PreValent.PreValent;
 import mobildev.iosm.com.ecom.data.ShopPricing;
@@ -61,6 +67,30 @@ public class ConfirmFinalOrderActivity extends AppCompatActivity {
         } else {
             addressEdit.setText(savedAddress);
         }
+
+        Spinner saved = findViewById(R.id.saved_address_spinner);
+        final List<Address> addresses = ShopRepository.get()
+                .getAddresses(PreValent.CurrentOnLineUser.getPhone());
+        List<String> labels = new ArrayList<String>();
+        labels.add(getString(R.string.choose_address));
+        for (Address address : addresses) {
+            labels.add(address.display());
+        }
+        saved.setAdapter(new ArrayAdapter<String>(this, android.R.layout.simple_spinner_dropdown_item, labels));
+        saved.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                if (position > 0 && position <= addresses.size()) {
+                    Address address = addresses.get(position - 1);
+                    addressEdit.setText(address.getLine());
+                    cityEdit.setText(address.getCity());
+                }
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
 
         confirmBtn.setOnClickListener(new View.OnClickListener() {
             @Override

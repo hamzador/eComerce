@@ -32,6 +32,19 @@ public class OrderConfirmationActivity extends AppCompatActivity {
                     + order.labelFr());
         }
 
+        findViewById(R.id.print_receipt_btn).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (order == null) {
+                    return;
+                }
+                Intent share = new Intent(Intent.ACTION_SEND);
+                share.setType("text/plain");
+                share.putExtra(Intent.EXTRA_SUBJECT, "Commande " + order.getOid());
+                share.putExtra(Intent.EXTRA_TEXT, order.receiptText());
+                startActivity(Intent.createChooser(share, getString(R.string.print_receipt)));
+            }
+        });
         findViewById(R.id.view_orders_btn).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {

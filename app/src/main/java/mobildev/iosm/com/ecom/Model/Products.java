@@ -1,5 +1,9 @@
 package mobildev.iosm.com.ecom.Model;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
 public class Products {
     private String pname;
     private String description;
@@ -10,6 +14,9 @@ public class Products {
     private String date;
     private String time;
     private int stock = 20;
+    private List<String> sizes = new ArrayList<String>();
+    private List<String> colors = new ArrayList<String>();
+    private String photoUrl = "";
 
     public Products() {
     }
@@ -106,5 +113,53 @@ public class Products {
 
     public boolean isInStock() {
         return stock > 0;
+    }
+
+    public List<String> getSizes() {
+        return sizes == null ? new ArrayList<String>() : sizes;
+    }
+
+    public void setSizes(List<String> sizes) {
+        this.sizes = sizes == null ? new ArrayList<String>() : new ArrayList<String>(sizes);
+    }
+
+    public List<String> getColors() {
+        return colors == null ? new ArrayList<String>() : colors;
+    }
+
+    public void setColors(List<String> colors) {
+        this.colors = colors == null ? new ArrayList<String>() : new ArrayList<String>(colors);
+    }
+
+    public String getPhotoUrl() {
+        return photoUrl == null ? "" : photoUrl;
+    }
+
+    public void setPhotoUrl(String photoUrl) {
+        this.photoUrl = photoUrl;
+    }
+
+    public static List<String> defaultSizes(String category) {
+        if ("shoess".equals(category)) {
+            return Arrays.asList("39", "40", "41", "42", "43");
+        }
+        if ("tshirts".equals(category) || "sports".equals(category)
+                || "femaleDresses".equals(category) || "sweather".equals(category)
+                || "hats".equals(category)) {
+            return Arrays.asList("S", "M", "L", "XL");
+        }
+        return Arrays.asList("Unique");
+    }
+
+    public static List<String> defaultColors(String category) {
+        if ("laptops".equals(category) || "mobiles".equals(category)
+                || "headphoness".equals(category) || "watches".equals(category)
+                || "glasses".equals(category)) {
+            return Arrays.asList("Noir", "Argent");
+        }
+        if ("purses_bags".equals(category)) {
+            return Arrays.asList("Camel", "Noir");
+        }
+        return Arrays.asList("Noir", "Blanc", "Bleu");
     }
 }

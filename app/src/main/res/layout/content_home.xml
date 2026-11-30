@@ -8,10 +8,17 @@
     tools:context=".HomeActivity"
     tools:showIn="@layout/app_bar_home">
 
+    <include
+        android:id="@+id/home_filters"
+        layout="@layout/catalog_filters"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycler_menu"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:layout_below="@id/home_filters"
         android:scrollbars="vertical" />
 
     <TextView
