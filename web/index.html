@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#7c3aed" />
+  <title>eCom — boutique</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+</head>
+<body>
+  <div id="welcome" class="hero">
+    <h2>eCom</h2>
+    <p>Trouvez, choisissez et achetez en ligne.</p>
+    <div class="row" style="max-width:420px;margin:24px auto 0">
+      <button type="button" data-go="register">Créer un compte</button>
+      <button type="button" class="ghost" data-go="login">Déjà un compte ? Se connecter</button>
+    </div>
+    <p class="muted" style="color:#ede9fe;margin-top:20px">Démo client 0612345678 / user123 — Admin 0000 / admin</p>
+  </div>
+
+  <header id="app-header" class="hidden">
+    <h1>eCom</h1>
+    <nav id="nav"></nav>
+  </header>
+  <main id="view"></main>
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>

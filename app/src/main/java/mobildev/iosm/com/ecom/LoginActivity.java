@@ -2,168 +2,109 @@ package mobildev.iosm.com.ecom;
 
 import android.app.ProgressDialog;
 import android.content.Intent;
-import android.support.annotation.NonNull;
-import android.support.v7.app.AppCompatActivity;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.google.firebase.database.DataSnapshot;
-import com.google.firebase.database.DatabaseError;
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
-import com.google.firebase.database.ValueEventListener;
-import com.rey.material.widget.CheckBox;
+import androidx.appcompat.app.AppCompatActivity;
 
-import io.paperdb.Paper;
-import mobildev.iosm.com.ecom.PreValent.PreValent;
 import mobildev.iosm.com.ecom.Model.Users;
+import mobildev.iosm.com.ecom.PreValent.PreValent;
+import mobildev.iosm.com.ecom.data.SessionPrefs;
+import mobildev.iosm.com.ecom.data.ShopRepository;
 
 public class LoginActivity extends AppCompatActivity {
-    private EditText inputPhoneNbr,inputPassword;
-    Button loginBtn;
-    ProgressDialog LoadingBar;
-    String parentDbName="Users";
-    private CheckBox checkBoxRemembreMe;
-    private TextView AdminLink,NotAdminLink;
+    private EditText inputPhoneNbr, inputPassword;
+    private Button loginBtn;
+    private ProgressDialog loadingBar;
+    private CheckBox checkBoxRememberMe;
+    private TextView adminLink, notAdminLink;
+    private boolean adminMode;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
-        loginBtn =findViewById(R.id.login_btn);
-        inputPassword=findViewById(R.id.login_password_input);
-        inputPhoneNbr=findViewById(R.id.login_nbrPhone_input);
-        NotAdminLink=findViewById(R.id.not_admin_panel_link);
-        AdminLink=findViewById(R.id.admin_panel_link);
-
-
-        checkBoxRemembreMe=findViewById(R.id.remember_me_chk);
-        Paper.init(this);
-
-
-        LoadingBar = new ProgressDialog(this);
+        loginBtn = findViewById(R.id.login_btn);
+        inputPassword = findViewById(R.id.login_password_input);
+        inputPhoneNbr = findViewById(R.id.login_nbrPhone_input);
+        notAdminLink = findViewById(R.id.not_admin_panel_link);
+        adminLink = findViewById(R.id.admin_panel_link);
+        checkBoxRememberMe = findViewById(R.id.remember_me_chk);
+        TextView forgetPassword = findViewById(R.id.link_forget_password);
+        loadingBar = new ProgressDialog(this);
 
         loginBtn.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onClick(View v)
-            {
+            public void onClick(View v) {
                 loginUsers();
             }
         });
-        AdminLink.setOnClickListener(new View.OnClickListener() {
+        adminLink.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                loginBtn.setText("Login Admin");
-                AdminLink.setVisibility(View.INVISIBLE);
-                NotAdminLink.setVisibility(View.VISIBLE);
-                parentDbName="Admins";
-                Toast.makeText(LoginActivity.this, "welcome Admin You Are", Toast.LENGTH_SHORT).show();
-                LoadingBar.dismiss();
-
+                loginBtn.setText(R.string.login_admin);
+                adminLink.setVisibility(View.INVISIBLE);
+                notAdminLink.setVisibility(View.VISIBLE);
+                adminMode = true;
             }
         });
-        NotAdminLink.setOnClickListener(new View.OnClickListener() {
+        notAdminLink.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                loginBtn.setText(" Login ");
-                AdminLink.setVisibility(View.VISIBLE);
-                NotAdminLink.setVisibility(View.INVISIBLE);
-                parentDbName="Users";
+                loginBtn.setText(R.string.login);
+                adminLink.setVisibility(View.VISIBLE);
+                notAdminLink.setVisibility(View.INVISIBLE);
+                adminMode = false;
             }
         });
-
-    }
-
-    private void loginUsers()
-    {
-        String password=inputPassword.getText().toString();
-        String phoneNbr=inputPhoneNbr.getText().toString();
-
-        if(TextUtils.isEmpty(phoneNbr)){
-            Toast.makeText(this,"Please write your Phone Numbre",Toast.LENGTH_SHORT).show();
-        }
-        else if(TextUtils.isEmpty(password)){
-            Toast.makeText(this,"Please write your Password",Toast.LENGTH_SHORT).show();
-        }
-        else
-        {
-            LoadingBar.setTitle("Login Account");
-            LoadingBar.setMessage("Please Wait , While We Are Checking  The Credentials.");
-            LoadingBar.setCanceledOnTouchOutside(false);
-            LoadingBar.show();
-
-            AlowAccessToAccount(phoneNbr,password);
-
-        }
-    }
-
-    private void AlowAccessToAccount(final String phoneNbr, final String password)
-    {
-
-        if(checkBoxRemembreMe.isChecked())
-        {
-            Paper.book().write(PreValent.UserPhoneKey,phoneNbr);
-            Paper.book().write(PreValent.UserPasswordKey,password);
-        }
-
-        final DatabaseReference RootRef;
-        RootRef= FirebaseDatabase.getInstance().getReference();
-
-        RootRef.addListenerForSingleValueEvent(new ValueEventListener()
-        {
+        forgetPassword.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onDataChange(@NonNull DataSnapshot dataSnapshot)
-            {                                       //unique is the phone
-                if(dataSnapshot.child(parentDbName).child(phoneNbr).exists())
-                {
-                    Users userData=dataSnapshot.child(parentDbName).child(phoneNbr).getValue(Users.class);//recupere les donnéer saisir
-                    if(userData.getPhone().equals(phoneNbr)){
-                        if(userData.getPassword().equals(password))
-                        {
-                            if(parentDbName.equals("Admins")){
-
-                                Toast.makeText(LoginActivity.this, "welcome Admin You Are, Logged in Successfully", Toast.LENGTH_SHORT).show();
-                                LoadingBar.dismiss();
-
-                                Intent myIntent = new Intent(LoginActivity.this,AdminCategoryActivity.class);
-                                startActivity(myIntent);
-                            }
-                            else if(parentDbName.equals("Users"))
-                            {
-
-                                Toast.makeText(LoginActivity.this, "Logged in Successfully", Toast.LENGTH_SHORT).show();
-                                LoadingBar.dismiss();
-
-                                Intent myIntent = new Intent(LoginActivity.this,HomeActivity.class);
-                                PreValent.CurrentOnLineUser = userData;//enregistrer les information du user
-                                startActivity(myIntent);
-                            }
-                        }
-                        else
-                        {
-                            LoadingBar.dismiss();
-                            Toast.makeText(LoginActivity.this, "Password Is Incorrect", Toast.LENGTH_SHORT).show();
-                        }
-                    }
-                }
-                else
-                {
-                    Toast.makeText(LoginActivity.this, "Account With This Phone Number ( "+phoneNbr+" ) Not Exists", Toast.LENGTH_SHORT).show();
-                    LoadingBar.dismiss();
-                }
-            }
-
-            @Override
-            public void onCancelled(@NonNull DatabaseError databaseError)
-            {
-
+            public void onClick(View v) {
+                startActivity(new Intent(LoginActivity.this, ForgetPasswordActivity.class));
             }
         });
+    }
+
+    private void loginUsers() {
+        String password = inputPassword.getText().toString();
+        String phoneNbr = inputPhoneNbr.getText().toString();
+
+        if (TextUtils.isEmpty(phoneNbr) || TextUtils.isEmpty(password)) {
+            Toast.makeText(this, R.string.phone_number, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        loadingBar.setTitle("Login Account");
+        loadingBar.setMessage("Please wait while we check the credentials.");
+        loadingBar.setCanceledOnTouchOutside(false);
+        loadingBar.show();
+
+        ShopRepository.Result<Users> result = ShopRepository.get().login(phoneNbr.trim(), password, adminMode);
+        loadingBar.dismiss();
+        if (!result.success) {
+            Toast.makeText(this, result.message, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        PreValent.CurrentOnLineUser = result.data;
+        PreValent.IsAdmin = adminMode;
+        if (checkBoxRememberMe.isChecked()) {
+            new SessionPrefs(this).remember(phoneNbr.trim(), password, adminMode);
+        } else {
+            new SessionPrefs(this).clear();
+        }
+
+        Toast.makeText(this, adminMode ? R.string.welcome_admin : R.string.logged_in, Toast.LENGTH_SHORT).show();
+        Intent intent = new Intent(this, adminMode ? AdminCategoryActivity.class : HomeActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
     }
 }

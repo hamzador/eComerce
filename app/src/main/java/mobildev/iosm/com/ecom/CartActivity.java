@@ -1,73 +1,141 @@
 package mobildev.iosm.com.ecom;
 
-import android.provider.ContactsContract;
-import android.support.annotation.NonNull;
-import android.support.v7.app.AppCompatActivity;
+import android.content.DialogInterface;
+import android.content.Intent;
 import android.os.Bundle;
-import android.support.v7.widget.LinearLayoutManager;
-import android.support.v7.widget.RecyclerView;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
-import com.firebase.ui.database.FirebaseRecyclerAdapter;
-import com.firebase.ui.database.FirebaseRecyclerOptions;
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.textfield.TextInputEditText;
 
 import mobildev.iosm.com.ecom.Model.Cart;
 import mobildev.iosm.com.ecom.PreValent.PreValent;
-import mobildev.iosm.com.ecom.ViewHolder.CartViewHolder;
+import mobildev.iosm.com.ecom.adapter.CartAdapter;
+import mobildev.iosm.com.ecom.data.ShopPricing;
+import mobildev.iosm.com.ecom.data.ShopRepository;
 
-public class CartActivity extends AppCompatActivity {
-
-    private RecyclerView recyclerView;
-    private RecyclerView.LayoutManager layoutManager;
-    private Button NextProcessBtn;
+public class CartActivity extends AppCompatActivity implements CartAdapter.Listener {
+    private CartAdapter adapter;
     private TextView txtTotalAmount;
+    private TextView emptyView;
+    private TextView subtotalView;
+    private TextView discountView;
+    private TextView shippingView;
+    private TextView vatView;
+    private TextView promoMessage;
+    private TextInputEditText promoInput;
+    private MaterialButton nextProcessBtn;
+    private View summary;
+    private String promoCode = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!PreValent.requireUser(this)) {
+            return;
+        }
         setContentView(R.layout.activity_cart);
 
-        recyclerView = findViewById(R.id.cart_list);
-        recyclerView.setHasFixedSize(true);
-        layoutManager = new LinearLayoutManager(this);
-        recyclerView.setLayoutManager(layoutManager);
+        RecyclerView recyclerView = findViewById(R.id.cart_list);
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        adapter = new CartAdapter(this, true);
+        recyclerView.setAdapter(adapter);
 
-        NextProcessBtn = (Button) findViewById(R.id.next_process_btn);
-        txtTotalAmount = (TextView) findViewById(R.id.total_price);
+        nextProcessBtn = findViewById(R.id.next_process_btn);
+        txtTotalAmount = findViewById(R.id.total_price);
+        emptyView = findViewById(R.id.empty_cart);
+        summary = findViewById(R.id.cart_summary);
+        subtotalView = findViewById(R.id.subtotal_price);
+        discountView = findViewById(R.id.discount_price);
+        shippingView = findViewById(R.id.shipping_price);
+        vatView = findViewById(R.id.vat_price);
+        promoMessage = findViewById(R.id.promo_message);
+        promoInput = findViewById(R.id.promo_input);
+
+        findViewById(R.id.apply_promo_btn).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                promoCode = promoInput.getText() == null ? "" : promoInput.getText().toString();
+                refresh();
+            }
+        });
+        nextProcessBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (ShopRepository.get().getCart(PreValent.CurrentOnLineUser.getPhone()).isEmpty()) {
+                    Toast.makeText(CartActivity.this, R.string.empty_cart, Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                Intent intent = new Intent(CartActivity.this, ConfirmFinalOrderActivity.class);
+                intent.putExtra("promo", promoCode);
+                startActivity(intent);
+            }
+        });
     }
 
     @Override
-    protected void onStart() {
-        super.onStart();
+    protected void onResume() {
+        super.onResume();
+        refresh();
+    }
 
-        final DatabaseReference cartListRef = FirebaseDatabase.getInstance().getReference().child("Cart List");
+    private void refresh() {
+        String phone = PreValent.CurrentOnLineUser.getPhone();
+        adapter.submit(ShopRepository.get().getCart(phone));
+        ShopPricing.Quote quote = ShopRepository.get().quoteCart(phone, promoCode);
+        subtotalView.setText(getString(R.string.subtotal) + " : " + quote.subtotal + " DH");
+        discountView.setText(getString(R.string.discount) + " : −" + quote.discount + " DH");
+        shippingView.setText(getString(R.string.shipping) + " : "
+                + (quote.shipping == 0 ? getString(R.string.free_shipping) : quote.shipping + " DH"));
+        vatView.setText(getString(R.string.vat) + " : " + quote.vat + " DH");
+        txtTotalAmount.setText(getString(R.string.total_price) + " : " + quote.total + " DH");
+        if (quote.promoMessage != null && !quote.promoMessage.isEmpty()) {
+            promoMessage.setText(quote.promoMessage);
+        } else {
+            promoMessage.setText(R.string.promo_hint);
+        }
+        boolean empty = adapter.getItemCount() == 0;
+        emptyView.setVisibility(empty ? View.VISIBLE : View.GONE);
+        summary.setVisibility(empty ? View.GONE : View.VISIBLE);
+        nextProcessBtn.setEnabled(!empty && quote.promoValid);
+    }
 
-        FirebaseRecyclerOptions<Cart> options = new FirebaseRecyclerOptions.Builder<Cart>().setQuery(cartListRef.child("User View").child(PreValent.CurrentOnLineUser.getPhone()).child("Products"), Cart.class).build();
-
-        FirebaseRecyclerAdapter<Cart, CartViewHolder> adapter =
-                new FirebaseRecyclerAdapter<Cart, CartViewHolder>(options) {
+    @Override
+    public void onCartClick(final Cart item) {
+        final String[] options = new String[]{
+                getString(R.string.increase),
+                getString(R.string.decrease),
+                getString(R.string.remove)
+        };
+        new AlertDialog.Builder(this)
+                .setTitle(item.getPname())
+                .setItems(options, new DialogInterface.OnClickListener() {
                     @Override
-                    protected void onBindViewHolder(@NonNull CartViewHolder holder, int position, @NonNull Cart model) {
-                        holder.txtProductName.setText("Product Name "+model.getPname());
-                        holder.txtProductQuantity.setText("Quantity = "+model.getQuantity());
-                        holder.txtProductPrice.setText("Price = "+model.getPrice()+"DH");
+                    public void onClick(DialogInterface dialog, int which) {
+                        int current = ShopRepository.parseQuantity(item.getQuantity());
+                        if (which == 0) {
+                            ShopRepository.Result<Void> result = ShopRepository.get().updateCartQuantity(
+                                    PreValent.CurrentOnLineUser.getPhone(), item.lineKey(), current + 1);
+                            if (!result.success) {
+                                Toast.makeText(CartActivity.this, result.message, Toast.LENGTH_SHORT).show();
+                            }
+                        } else if (which == 1) {
+                            ShopRepository.get().updateCartQuantity(
+                                    PreValent.CurrentOnLineUser.getPhone(), item.lineKey(), current - 1);
+                        } else {
+                            ShopRepository.get().removeFromCart(
+                                    PreValent.CurrentOnLineUser.getPhone(), item.lineKey());
+                        }
+                        refresh();
                     }
-
-                    @NonNull
-                    @Override
-                    public CartViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-                        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.cart_items_layout, parent, false);
-                        CartViewHolder holder = new CartViewHolder(view);
-                        return holder;
-                    }
-                };
-        recyclerView.setAdapter(adapter);
-        adapter.startListening();
+                })
+                .show();
     }
 }

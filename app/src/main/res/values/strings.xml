@@ -1,10 +1,161 @@
 <resources>
     <string name="app_name">eCom</string>
-    <string name="title_activity_home">HomeActivity</string>
-    <string name="navigation_drawer_open">Open navigation drawer</string>
-    <string name="navigation_drawer_close">Close navigation drawer</string>
-    <string name="nav_header_title">Android Studio</string>
-    <string name="nav_header_subtitle">android.studio@android.com</string>
-    <string name="nav_header_desc">Navigation header</string>
-    <string name="action_settings">Settings</string>
+    <string name="app_slogan">Trouvez, choisissez et achetez en ligne.</string>
+    <string name="title_activity_home">Boutique</string>
+    <string name="navigation_drawer_open">Ouvrir le menu</string>
+    <string name="navigation_drawer_close">Fermer le menu</string>
+    <string name="action_settings">Profil</string>
+    <string name="action_search">Recherche</string>
+    <string name="nav_cart">Panier</string>
+    <string name="nav_orders">Commandes</string>
+    <string name="nav_categories">Catégories</string>
+    <string name="nav_logout">Déconnexion</string>
+    <string name="product_image">Image du produit</string>
+    <string name="empty_products">Aucun produit pour le moment.</string>
+    <string name="empty_cart">Votre panier est vide.</string>
+    <string name="empty_orders">Aucune commande.</string>
+    <string name="total_price">Total</string>
+    <string name="next">Commander</string>
+    <string name="add_to_cart">Ajouter au panier</string>
+    <string name="out_of_stock">Rupture de stock</string>
+    <string name="stock_label">Stock : %d</string>
+    <string name="phone_number">Numéro de téléphone</string>
+    <string name="password">Mot de passe</string>
+    <string name="name">Nom</string>
+    <string name="remember_me">Se souvenir de moi</string>
+    <string name="forget_password">Mot de passe oublié ?</string>
+    <string name="demo_accounts">Démo client 0612345678 / user123 — Admin 0000 / admin</string>
+    <string name="login">Connexion</string>
+    <string name="join_now">Créer un compte</string>
+    <string name="already_have_account">Déjà un compte ? Se connecter</string>
+    <string name="create_account">Créer le compte</string>
+    <string name="i_am_admin">Je suis admin</string>
+    <string name="i_am_not_admin">Je ne suis pas admin</string>
+    <string name="login_admin">Connexion admin</string>
+    <string name="confirm_order">Confirmer la commande</string>
+    <string name="your_name">Votre nom</string>
+    <string name="address">Adresse</string>
+    <string name="city">Ville</string>
+    <string name="change_photo">Touchez la photo pour la changer</string>
+    <string name="save">Enregistrer</string>
+    <string name="search_products">Rechercher un produit</string>
+    <string name="new_password">Nouveau mot de passe</string>
+    <string name="reset_password">Réinitialiser</string>
+    <string name="show_products">Voir les articles</string>
+    <string name="ship">Expédier</string>
+    <string name="deliver">Marquer livrée</string>
+    <string name="new_orders">Commandes</string>
+    <string name="maintain_products">Catalogue</string>
+    <string name="logout">Déconnexion</string>
+    <string name="subtotal">Sous-total</string>
+    <string name="discount">Remise</string>
+    <string name="shipping">Livraison</string>
+    <string name="vat">TVA 20 %</string>
+    <string name="promo_code">Code promo</string>
+    <string name="apply_promo">Appliquer</string>
+    <string name="promo_hint">WELCOME10 · ATLAS50 · LIVRAISON</string>
+    <string name="payment_cod">Paiement à la livraison</string>
+    <string name="payment_cod_hint">Vous payez en espèces ou par carte au livreur. Aucun paiement en ligne.</string>
+    <string name="order_confirmed">Commande confirmée</string>
+    <string name="back_home">Retour à la boutique</string>
+    <string name="view_orders">Voir mes commandes</string>
+    <string name="order_number">Commande %1$s</string>
+    <string name="added_to_cart">Ajouté au panier</string>
+    <string name="qty_plus">+</string>
+    <string name="qty_minus">−</string>
+    <string name="increase">Augmenter</string>
+    <string name="decrease">Diminuer</string>
+    <string name="remove">Retirer</string>
+    <string name="today_revenue">CA du jour : %1$d DH</string>
+    <string name="filter_all">Toutes</string>
+    <string name="filter_pending">En attente</string>
+    <string name="filter_shipped">Expédiées</string>
+    <string name="filter_delivered">Livrées</string>
+    <string name="edit_product">Modifier le produit</string>
+    <string name="add_product">Ajouter le produit</string>
+    <string name="stock">Stock</string>
+    <string name="price_format">%1$s DH</string>
+    <string name="price_label">Prix = %1$s DH</string>
+    <string name="qty_label">Qté = %1$s</string>
+    <string name="welcome_admin">Bienvenue admin</string>
+    <string name="logged_in">Connexion réussie</string>
+    <string name="account_created">Compte créé, bienvenue</string>
+    <string name="password_updated">Mot de passe mis à jour</string>
+    <string name="profile_updated">Profil enregistré</string>
+    <string name="product_saved">Produit enregistré</string>
+    <string name="product_deleted">Produit supprimé</string>
+    <string name="delete_product_title">Supprimer ce produit ?</string>
+    <string name="cancel">Annuler</string>
+    <string name="delete">Supprimer</string>
+    <string name="free_shipping">Offerte</string>
+    <string name="categories_title">Catégories</string>
+    <string name="admin_title">Espace admin</string>
+    <string-array name="order_filters">
+        <item>Toutes</item>
+        <item>En attente</item>
+        <item>Expédiées</item>
+        <item>Livrées</item>
+        <item>Annulées</item>
+    </string-array>
+    <string-array name="sort_options">
+        <item>Nom</item>
+        <item>Prix croissant</item>
+        <item>Prix décroissant</item>
+        <item>Nouveautés</item>
+        <item>Stock</item>
+    </string-array>
+    <string name="nav_favorites">Favoris</string>
+    <string name="favorites_title">Mes favoris</string>
+    <string name="empty_favorites">Aucun favori pour le moment.</string>
+    <string name="add_favorite">Ajouter aux favoris</string>
+    <string name="remove_favorite">Retirer des favoris</string>
+    <string name="size">Taille</string>
+    <string name="color">Couleur</string>
+    <string name="related_products">Vous aimerez aussi</string>
+    <string name="reviews">Avis clients</string>
+    <string name="no_reviews">Aucun avis pour le moment.</string>
+    <string name="your_review">Votre avis</string>
+    <string name="review_comment">Commentaire</string>
+    <string name="publish_review">Publier l\'avis</string>
+    <string name="review_saved">Avis enregistré</string>
+    <string name="rating">Note</string>
+    <string name="min_price">Prix min</string>
+    <string name="max_price">Prix max</string>
+    <string name="in_stock_only">En stock uniquement</string>
+    <string name="sort">Trier</string>
+    <string name="cancel_order">Annuler la commande</string>
+    <string name="order_cancelled">Commande annulée</string>
+    <string name="print_receipt">Ticket / imprimer</string>
+    <string name="addresses">Carnet d\'adresses</string>
+    <string name="address_label">Libellé (Maison, Bureau…)</string>
+    <string name="add_address">Ajouter l\'adresse</string>
+    <string name="address_saved">Adresse enregistrée</string>
+    <string name="empty_addresses">Aucune adresse enregistrée.</string>
+    <string name="saved_addresses">Adresses enregistrées</string>
+    <string name="low_stock">Stock bas</string>
+    <string name="low_stock_banner">Stock bas : %1$d produit(s)</string>
+    <string name="promos_title">Codes promo</string>
+    <string name="promo_type">Type</string>
+    <string name="promo_value">Valeur</string>
+    <string name="promo_active">Actif</string>
+    <string name="save_promo">Enregistrer le code</string>
+    <string name="delete_promo">Supprimer</string>
+    <string name="export_csv">Exporter CSV</string>
+    <string name="from_date">Du (jj/mm/aaaa)</string>
+    <string name="to_date">Au (jj/mm/aaaa)</string>
+    <string name="period_revenue">CA de la période : %1$d DH</string>
+    <string name="choose_address">Choisir une adresse</string>
+    <string name="variant_required">Choisissez une taille et une couleur</string>
+    <string-array name="promo_types">
+        <item>Pourcentage</item>
+        <item>Montant</item>
+        <item>Livraison offerte</item>
+    </string-array>
+    <string-array name="rating_values">
+        <item>5</item>
+        <item>4</item>
+        <item>3</item>
+        <item>2</item>
+        <item>1</item>
+    </string-array>
 </resources>
